@@ -66,7 +66,6 @@ import {
   ORDER_DELIVERY_PERSON_FORM_CONFIG,
   ORDER_GENERAL_FORM_CONFIG,
   ORDER_INVOICE_PERSON_FORM_CONFIG,
-  ORDER_MAIN_OFFER_FORM_CONFIG,
   ORDER_PRIMARY_COST_CENTER_FORM_CONFIG,
   ORDER_QUERIES_PERSON_FORM_CONFIG,
   ORDER_QUOTATION_FORM_CONFIG,
@@ -74,6 +73,7 @@ import {
   ORDER_SUPPLIER_DECISION_REASON_FORM_CONFIG,
 } from '../../../configs/order/order-config';
 import { ORDER_ITEM_FORM_CONFIG } from '../../../configs/order/order-item-config';
+import { ORDER_MAIN_OFFER_FORM_CONFIG } from '../../../configs/order/order-main-offer.formconfig';
 import { HasUnsavedChanges } from '../../../guards/unsaved-changes.guard';
 import { ButtonColor, TableActionButton, TableColumn } from '../../../models/generic-table';
 import { EditOrderResolvedData } from '../../../resolver/edit-order.resolver';
