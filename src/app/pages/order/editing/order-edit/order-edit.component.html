@@ -59,8 +59,9 @@
           @switch (tab.identifier) {
             @case (tabIdentifiers.GENERAL) {
               <app-order-edit-general
-                [formGroup]="tabFormGroups[tab.identifier]"
                 [order]="formattedOrder()"
+                [isEditable]="isTabEditable(tab.identifier)"
+                [formGroup]="tabFormGroups[tab.identifier]"
               />
             }
             @case (tabIdentifiers.DOCUMENTS) {
@@ -69,6 +70,14 @@
             @case (tabIdentifiers.ITEMS) {
               <app-order-edit-items
                 [order]="formattedOrder()"
+                [isEditable]="isTabEditable(tab.identifier)"
+                [formGroup]="tabFormGroups[tab.identifier]"
+              />
+            }
+            @case (tabIdentifiers.MAIN_OFFER) {
+              <app-order-main-offer
+                [order]="formattedOrder()"
+                [isEditable]="isTabEditable(tab.identifier)"
                 [formGroup]="tabFormGroups[tab.identifier]"
               />
             }

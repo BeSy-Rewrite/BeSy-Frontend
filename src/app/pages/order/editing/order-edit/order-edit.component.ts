@@ -17,6 +17,7 @@ import { OrderEditGeneralComponent } from '../tabs/order-edit-general/order-edit
 import { OrderEditItemsComponent } from '../tabs/order-edit-items/order-edit-items/order-edit-items.component';
 import { OrderItemsStateService } from '../tabs/order-edit-items/order-items-state.service';
 import { ORDER_EDITING_TABS, OrderEditTabIdentifier } from '../tabs/order-edit-tab.config';
+import { OrderMainOfferComponent } from '../tabs/order-main-offer/order-main-offer/order-main-offer.component';
 
 type TabFormGroups = Record<OrderEditTabIdentifier, FormGroup>;
 
@@ -32,6 +33,7 @@ type TabFormGroups = Record<OrderEditTabIdentifier, FormGroup>;
     OrderEditGeneralComponent,
     OrderDocumentsComponent,
     OrderEditItemsComponent,
+    OrderMainOfferComponent,
   ],
   providers: [
     OrderItemsStateService,
@@ -72,30 +74,24 @@ export class OrderEditComponent implements OnInit, AfterViewInit {
 
     this.tabFormGroups = this.formGroup.controls;
   }
+  ngAfterViewInit(): void {
+    throw new Error('Method not implemented.');
+  }
 
   ngOnInit(): void {
     throw new Error('Method not implemented.');
   }
 
-  ngAfterViewInit() {
-    this.setEditabiliy();
-  }
-
-  private setEditabiliy() {
+  protected isTabEditable(tabIdentifier: OrderEditTabIdentifier): boolean {
     const state = this.order().order.status;
     if (!state) {
       console.error('Order status is undefined.');
-      return;
+      throw new Error('Order status is undefined.');
     }
 
-    for (const tab of this.tabs) {
-      const isEnabled = tab.enabledStates.includes(state);
-      const tabFormGroup = this.formGroup.get(tab.identifier) as FormGroup;
-      if (!tabFormGroup) {
-        console.error(`Form group for tab ${tab.identifier} not found.`);
-      }
-      isEnabled ? tabFormGroup.enable() : tabFormGroup.disable();
-    }
+    return (
+      this.tabs.find(t => t.identifier === tabIdentifier)?.enabledStates.includes(state) ?? false
+    );
   }
 
   protected saveTab(identifier: OrderEditTabIdentifier = this.selectedTabIdentifier()): void {

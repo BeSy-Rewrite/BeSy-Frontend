@@ -45,13 +45,11 @@ export class OrderEditItemsComponent implements OrderEditTabComponent, OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   order = input.required<EditingFormattedOrder>();
-
   readonly formGroup = input.required<FormGroup>();
+  readonly isEditable = input.required<boolean>();
 
   protected readonly items = this.itemsState.items;
   protected readonly tableDataSource = computed(() => new MatTableDataSource(this.items()));
-
-  protected readonly isEditable = computed(() => this.formGroup().enabled);
 
   // Compute the footer content for the items table, showing the total sum of all items
   footerContent = computed(() => {

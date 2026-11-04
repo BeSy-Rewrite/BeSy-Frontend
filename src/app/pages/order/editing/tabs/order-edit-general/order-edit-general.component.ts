@@ -26,6 +26,7 @@ export class OrderEditGeneralComponent implements OrderEditTabComponent, OnChang
 
   formGroup = input.required<FormGroup>();
   order = input.required<EditingFormattedOrder>();
+  isEditable = input.required<boolean>();
 
   ngOnChanges() {
     if (!this.formGroup) {
