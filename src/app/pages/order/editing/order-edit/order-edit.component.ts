@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, computed, inject, input, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -42,7 +42,7 @@ type TabFormGroups = Record<OrderEditTabIdentifier, FormGroup>;
   templateUrl: './order-edit.component.html',
   styleUrl: './order-edit.component.scss',
 })
-export class OrderEditComponent implements OnInit, AfterViewInit {
+export class OrderEditComponent {
   protected readonly tabIdentifiers = OrderEditTabIdentifier;
   protected readonly tabs = ORDER_EDITING_TABS;
 
@@ -73,13 +73,6 @@ export class OrderEditComponent implements OnInit, AfterViewInit {
     );
 
     this.tabFormGroups = this.formGroup.controls;
-  }
-  ngAfterViewInit(): void {
-    throw new Error('Method not implemented.');
-  }
-
-  ngOnInit(): void {
-    throw new Error('Method not implemented.');
   }
 
   protected isTabEditable(tabIdentifier: OrderEditTabIdentifier): boolean {

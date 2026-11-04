@@ -1,7 +1,7 @@
 import { Component, DestroyRef, inject, input, OnChanges, signal } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { FormComponent } from '../../../../../components/form-component/form-component.component';
-import { NEW_ORDER_GENERAL_FORM_CONFIG } from '../../../../../configs/order/order-config';
+import { NEW_ORDER_GENERAL_FORM_CONFIG } from '../../../../../configs/order/order-general.formconfig';
 import {
   patchAutocompleteOptions,
   patchFormDefaultValues,
@@ -29,10 +29,6 @@ export class OrderEditGeneralComponent implements OrderEditTabComponent, OnChang
   isEditable = input.required<boolean>();
 
   ngOnChanges() {
-    if (!this.formGroup) {
-      throw new Error('generalFormGroup input is required');
-    }
-
     patchAutocompleteOptions(
       this.generalFormConfig,
       {

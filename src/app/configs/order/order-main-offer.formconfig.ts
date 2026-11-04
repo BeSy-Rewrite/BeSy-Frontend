@@ -49,7 +49,7 @@ export const ORDER_MAIN_OFFER_FORM_CONFIG: FormConfig = {
         'Der Preis des Hauptangebots ist der Gesamtpreis (netto) des Angebots, welches für die Bestellung zugrunde gelegt wird.',
     },
     {
-      name: 'currency_short',
+      name: 'currency',
       label: 'Währung',
       type: 'autocomplete',
       requireSelection: true,

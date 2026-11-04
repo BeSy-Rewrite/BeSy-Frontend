@@ -1,1 +1,6 @@
-<app-form-component [config]="formConfig()" [formGroup]="formGroup()" [editMode]="true" />
+<app-form-component
+  [config]="formConfig()"
+  [formGroup]="formGroup()"
+  [editMode]="true"
+  (valueChanged)="handleSupplierChange($event)"
+/>
