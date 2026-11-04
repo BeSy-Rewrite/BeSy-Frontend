@@ -15,6 +15,7 @@ import { ItemService } from '../../../../../../services/wrapper-services/item.se
 import { formatPriceToGerman } from '../../../../../../utils/formatting';
 import { calculateTotalGrossPrice } from '../../../../../../utils/price-conversion.utils';
 import { EditingFormattedOrder } from '../../../editing-formatted-order';
+import { OrderEditTabComponent } from '../../order-edit-tab-component.interface';
 import { ItemDialogComponent } from '../item-dialog/item-dialog.component';
 import { ItemTableModel } from '../item-table-model';
 import { ItemTablemodelMapperService } from '../item-tablemodel-mapper.service';
@@ -26,7 +27,7 @@ import { OrderItemsStateService } from '../order-items-state.service';
   templateUrl: './order-edit-items.component.html',
   styleUrl: './order-edit-items.component.scss',
 })
-export class OrderEditItemsComponent implements OnInit {
+export class OrderEditItemsComponent implements OrderEditTabComponent, OnInit {
   /**
    * The `OrderItemsStateService` is injected here, but it is not provided in this component.
    * It is provided in the `OrderEditComponent`, which is the parent component of this tab.
@@ -45,7 +46,7 @@ export class OrderEditItemsComponent implements OnInit {
 
   order = input.required<EditingFormattedOrder>();
 
-  protected readonly formGroup = input<FormGroup>(new FormGroup({}));
+  readonly formGroup = input.required<FormGroup>();
 
   protected readonly items = this.itemsState.items;
   protected readonly tableDataSource = computed(() => new MatTableDataSource(this.items()));

@@ -18,6 +18,8 @@ import { OrderEditItemsComponent } from '../tabs/order-edit-items/order-edit-ite
 import { OrderItemsStateService } from '../tabs/order-edit-items/order-items-state.service';
 import { ORDER_EDITING_TABS, OrderEditTabIdentifier } from '../tabs/order-edit-tab.config';
 
+type TabFormGroups = Record<OrderEditTabIdentifier, FormGroup>;
+
 @Component({
   selector: 'app-order-edit',
   imports: [
@@ -58,14 +60,21 @@ export class OrderEditComponent implements OnInit, AfterViewInit {
     () => this.tabs[this.selectedTabIndex()].identifier
   );
 
-  protected formGroup!: FormGroup;
+  protected readonly formGroup: FormGroup<TabFormGroups>;
+  protected readonly tabFormGroups: TabFormGroups;
 
-  ngOnInit() {
-    const groups: Partial<Record<OrderEditTabIdentifier, FormGroup>> = {};
-    for (const tab of this.tabs) {
-      groups[tab.identifier] = this.formBuilder.group({});
-    }
-    this.formGroup = this.formBuilder.group(groups);
+  constructor() {
+    this.formGroup = this.formBuilder.group(
+      Object.fromEntries(
+        this.tabs.map(({ identifier }) => [identifier, this.formBuilder.group({})])
+      ) as TabFormGroups
+    );
+
+    this.tabFormGroups = this.formGroup.controls;
+  }
+
+  ngOnInit(): void {
+    throw new Error('Method not implemented.');
   }
 
   ngAfterViewInit() {

@@ -59,7 +59,7 @@
           @switch (tab.identifier) {
             @case (tabIdentifiers.GENERAL) {
               <app-order-edit-general
-                [generalFormGroup]="$any(formGroup.get(tab.identifier))"
+                [formGroup]="tabFormGroups[tab.identifier]"
                 [order]="formattedOrder()"
               />
             }
@@ -67,7 +67,10 @@
               <app-order-documents [order]="order().order" />
             }
             @case (tabIdentifiers.ITEMS) {
-              <app-order-edit-items [order]="formattedOrder()" />
+              <app-order-edit-items
+                [order]="formattedOrder()"
+                [formGroup]="tabFormGroups[tab.identifier]"
+              />
             }
             @default {
               <p>Content for {{ tab.label }}</p>
