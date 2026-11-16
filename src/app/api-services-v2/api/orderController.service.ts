@@ -31,6 +31,8 @@ import { ItemRequestDTO } from '../model/itemRequestDTO';
 // @ts-ignore
 import { ItemResponseDTO } from '../model/itemResponseDTO';
 // @ts-ignore
+import { OrderPatchDTO } from '../model/orderPatchDTO';
+// @ts-ignore
 import { OrderRequestDTO } from '../model/orderRequestDTO';
 // @ts-ignore
 import { OrderResponseDTO } from '../model/orderResponseDTO';
@@ -1190,19 +1192,19 @@ export class OrderControllerService extends BaseService {
      * Aktualisiert eine Bestellung. Nur nicht-leere Felder im Request-Body werden übernommen. Nur möglich, wenn sich die Bestellung im Bestellstatus (&#x60;status&#x60;) \&quot;In Bearbeitung\&quot; (&#x60;IN_PROGRESS&#x60;) befindet.
      * @endpoint patch /api/v2/orders/{order-id}
      * @param orderId Die eindeutige ID der Bestellung, die verändert werden soll.
-     * @param orderRequestDTO 
+     * @param orderPatchDTO 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public updateOrder(orderId: number, orderRequestDTO: OrderRequestDTO, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<OrderResponseDTO>;
-    public updateOrder(orderId: number, orderRequestDTO: OrderRequestDTO, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<OrderResponseDTO>>;
-    public updateOrder(orderId: number, orderRequestDTO: OrderRequestDTO, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<OrderResponseDTO>>;
-    public updateOrder(orderId: number, orderRequestDTO: OrderRequestDTO, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public updateOrder(orderId: number, orderPatchDTO: OrderPatchDTO, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<OrderResponseDTO>;
+    public updateOrder(orderId: number, orderPatchDTO: OrderPatchDTO, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<OrderResponseDTO>>;
+    public updateOrder(orderId: number, orderPatchDTO: OrderPatchDTO, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<OrderResponseDTO>>;
+    public updateOrder(orderId: number, orderPatchDTO: OrderPatchDTO, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (orderId === null || orderId === undefined) {
             throw new Error('Required parameter orderId was null or undefined when calling updateOrder.');
         }
-        if (orderRequestDTO === null || orderRequestDTO === undefined) {
-            throw new Error('Required parameter orderRequestDTO was null or undefined when calling updateOrder.');
+        if (orderPatchDTO === null || orderPatchDTO === undefined) {
+            throw new Error('Required parameter orderPatchDTO was null or undefined when calling updateOrder.');
         }
 
         let localVarHeaders = this.defaultHeaders;
@@ -1244,7 +1246,7 @@ export class OrderControllerService extends BaseService {
         return this.httpClient.request<OrderResponseDTO>('patch', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
-                body: orderRequestDTO,
+                body: orderPatchDTO,
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,

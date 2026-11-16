@@ -12,6 +12,7 @@ export * from './invoiceRequestDTO';
 export * from './invoiceResponseDTO';
 export * from './itemRequestDTO';
 export * from './itemResponseDTO';
+export * from './orderPatchDTO';
 export * from './orderRequestDTO';
 export * from './orderResponseDTO';
 export * from './orderStatus';

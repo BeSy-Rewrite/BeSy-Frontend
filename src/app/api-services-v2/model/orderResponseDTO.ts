@@ -24,7 +24,6 @@ export interface OrderResponseDTO {
     currency?: CurrencyResponseDTO;
     comment?: string;
     comment_for_supplier?: string;
-    quote_number?: string;
     quote_sign?: string;
     quote_date?: string;
     quote_price?: number;

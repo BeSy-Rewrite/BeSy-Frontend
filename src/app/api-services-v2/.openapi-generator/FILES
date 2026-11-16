@@ -30,6 +30,7 @@ model/invoiceResponseDTO.ts
 model/itemRequestDTO.ts
 model/itemResponseDTO.ts
 model/models.ts
+model/orderPatchDTO.ts
 model/orderRequestDTO.ts
 model/orderResponseDTO.ts
 model/orderStatus.ts
