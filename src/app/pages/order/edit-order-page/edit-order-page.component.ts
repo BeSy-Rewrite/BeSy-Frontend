@@ -73,10 +73,10 @@ import {
   ORDER_QUERIES_PERSON_FORM_CONFIG,
   ORDER_QUOTATION_FORM_CONFIG,
   ORDER_SECONDARY_COST_CENTER_FORM_CONFIG,
-  ORDER_SUPPLIER_DECISION_REASON_FORM_CONFIG,
 } from '../../../configs/order/order-config';
 import { ORDER_ITEM_FORM_CONFIG } from '../../../configs/order/order-item-config';
 import { ORDER_MAIN_OFFER_FORM_CONFIG } from '../../../configs/order/order-main-offer.formconfig';
+import { ORDER_SUPPLIER_CHOICE_FORM_CONFIG } from '../../../configs/order/order-supplier-choice.formconfig';
 import { HasUnsavedChanges } from '../../../guards/unsaved-changes.guard';
 import { ButtonColor, TableActionButton, TableColumn } from '../../../models/generic-table';
 import { EditOrderResolvedData } from '../../../resolver/edit-order.resolver';
@@ -143,7 +143,7 @@ export const ORDER_EDIT_TABS_TO_CONFIG_MAPPING: Record<
     ORDER_SECONDARY_COST_CENTER_FORM_CONFIG,
     ORDER_QUERIES_PERSON_FORM_CONFIG,
   ],
-  MainOffer: [ORDER_MAIN_OFFER_FORM_CONFIG, ORDER_SUPPLIER_DECISION_REASON_FORM_CONFIG],
+  MainOffer: [ORDER_MAIN_OFFER_FORM_CONFIG, ORDER_SUPPLIER_CHOICE_FORM_CONFIG],
   Items: [ORDER_ITEM_FORM_CONFIG],
   Quotations: [ORDER_QUOTATION_FORM_CONFIG],
   Addresses: [
@@ -451,7 +451,7 @@ export class EditOrderPageComponent implements OnInit, HasUnsavedChanges, OnDest
   suppliers: Array<SupplierResponseDTO> = []; // Will be loaded from API
 
   // Supplier decision reason variables
-  supplierDecisionReasonFormConfig = ORDER_SUPPLIER_DECISION_REASON_FORM_CONFIG;
+  supplierDecisionReasonFormConfig = ORDER_SUPPLIER_CHOICE_FORM_CONFIG;
   supplierDecisionReasonFormGroup = new FormGroup({});
   mainOfferConfigRefreshTrigger = signal(0);
 

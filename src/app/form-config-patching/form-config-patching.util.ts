@@ -33,20 +33,34 @@ export function patchAutocompleteOptions<T extends FormConfig>(
 export type DefaultValuesMap = Record<string, unknown>;
 
 /**
+ * Applies default values to a form config.
+ * @param config The form config to apply default values to.
+ * @param values The default values to apply.
+ * @returns A new form config with the default values applied.
+ */
+export function applyDefaultValues<T extends FormConfig>(config: T, values: object): T {
+  const entries = values as DefaultValuesMap;
+  if (!entries || Object.keys(entries).length === 0) return config;
+
+  console.log('Applying default values to form config (', config.title, '):', entries);
+
+  return {
+    ...config,
+    fields: config.fields.map(field =>
+      field.name in entries ? { ...field, defaultValue: entries[field.name] } : field
+    ),
+  };
+}
+
+/**
  * Immutably patches `defaultValue` onto the matching fields of a form config signal.
  * Only fields present as keys in `values` are touched; others are left untouched.
+ * @param configSignal The signal holding the form config to patch.
+ * @param values An object mapping field names to default values.
  */
 export function patchFormDefaultValues<T extends FormConfig>(
   configSignal: WritableSignal<T>,
   values: object
 ): void {
-  const entries = values as DefaultValuesMap;
-  if (!entries || Object.keys(entries).length === 0) return;
-
-  configSignal.update(config => ({
-    ...config,
-    fields: config.fields.map(field =>
-      field.name in entries ? { ...field, defaultValue: entries[field.name] } : field
-    ),
-  }));
+  configSignal.update(config => applyDefaultValues(config, values));
 }

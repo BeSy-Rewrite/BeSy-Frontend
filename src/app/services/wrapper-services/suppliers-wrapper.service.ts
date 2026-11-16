@@ -2,12 +2,13 @@ import { inject, Injectable } from '@angular/core';
 import { lastValueFrom, map, Observable, of, tap } from 'rxjs';
 import {
   CustomerIdRequestDTO,
+  CustomerIdResponseDTO,
   SupplierControllerService,
   SupplierRequestDTO,
   SupplierResponseDTO,
 } from '../../api-services-v2';
 import { AutocompleteOption } from '../../form-config-patching/autocomplete-option';
-import { formatSupplier } from '../../utils/formatting';
+import { formatCustomerId, formatSupplier } from '../../utils/formatting';
 
 export interface SupplierFormatted {
   label: string | undefined;
@@ -110,6 +111,24 @@ export class SuppliersWrapperService {
   async getCustomerIdsBySupplierId(supplierId: number) {
     const customerIds = await lastValueFrom(this.suppliersService.getAllCustomerIds(supplierId));
     return customerIds;
+  }
+
+  /**
+   * Retrieves customer IDs for a given supplier and formats them for autocomplete.
+   * @param supplierId The unique ID of the supplier for which to retrieve customer IDs.
+   * @returns An observable that emits an array of formatted customer IDs for autocomplete.
+   */
+  getCustomerIdsBySupplierIdFormattedForAutocomplete(
+    supplierId: number
+  ): Observable<AutocompleteOption<CustomerIdResponseDTO>[]> {
+    return this.suppliersService.getAllCustomerIds(supplierId).pipe(
+      map(customerIds =>
+        customerIds.map(customerId => ({
+          label: formatCustomerId(customerId),
+          value: customerId,
+        }))
+      )
+    );
   }
 
   /**
