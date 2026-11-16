@@ -12,15 +12,15 @@ import { CurrencyResponseDTO } from './currencyResponseDTO';
 
 
 export interface OrderResponseDTO { 
-    id?: number;
+    id: number;
     primary_cost_center_id?: string;
     booking_year?: string;
     auto_index?: number;
-    created_date?: string;
+    created_date: string;
     legacy_alias?: string;
     owner_id?: number;
-    content_description?: string;
-    status?: OrderStatus;
+    content_description: string;
+    status: OrderStatus;
     currency?: CurrencyResponseDTO;
     comment?: string;
     comment_for_supplier?: string;

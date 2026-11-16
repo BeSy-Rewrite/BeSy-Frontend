@@ -10,16 +10,16 @@
 
 
 export interface PersonResponseDTO { 
-    id?: number;
-    name?: string;
-    surname?: string;
+    id: number;
+    name: string;
+    surname: string;
     email?: string;
     fax?: string;
     phone?: string;
     title?: string;
     comment?: string;
     address_id?: number;
-    gender?: PersonResponseDTO.GenderEnum;
+    gender: PersonResponseDTO.GenderEnum;
 }
 export namespace PersonResponseDTO {
     export const GenderEnum = {

@@ -497,8 +497,8 @@ export class OrdersWrapperService {
 
   mapQuotationRequestToTableModel(quotations: QuotationRequestDTO[]): QuotationTableModel[] {
     return quotations.map(q => ({
-      quote_date: q.quote_date,
-      price: formatPriceToGerman(q.price),
+      quote_date: q.quote_date ?? '',
+      price: formatPriceToGerman(q.price ?? 0),
       company_name: q.company_name,
       company_city: q.company_city,
     }));
@@ -510,6 +510,7 @@ export class OrdersWrapperService {
       price: parseGermanPriceToNumber(quotation.price) ?? 0,
       company_name: quotation.company_name,
       company_city: quotation.company_city,
+      has_quote: true,
     };
   }
 

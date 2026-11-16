@@ -11,9 +11,16 @@
 
 export interface QuotationResponseDTO { 
     index?: number;
-    quote_date?: string;
-    price?: number;
-    company_name?: string;
-    company_city?: string;
+    has_quote: boolean;
+    /**
+     * Only set if hasQuote = true
+     */
+    quote_date?: string | null;
+    /**
+     * Only set if hasQuote = true
+     */
+    price?: number | null;
+    company_name: string;
+    company_city: string;
 }
 

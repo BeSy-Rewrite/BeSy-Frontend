@@ -10,7 +10,7 @@
 
 
 export interface VatResponseDTO { 
-    value?: number;
-    description?: string;
+    value: number;
+    description: string;
 }
 

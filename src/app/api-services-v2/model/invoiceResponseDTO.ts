@@ -10,7 +10,7 @@
 
 
 export interface InvoiceResponseDTO { 
-    id?: string;
+    id: string;
     cost_center_id?: string;
     order_id?: number;
     price?: number;

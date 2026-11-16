@@ -28,8 +28,8 @@ paths:
               $ref: '#/components/schemas/UserPreferencesRequestDTO'
         required: true
       responses:
-        '401':
-          description: Nicht authentifiziert
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -40,8 +40,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Nicht authentifiziert
           content:
             application/json:
               schema:
@@ -78,8 +78,8 @@ paths:
             type: integer
             format: int32
       responses:
-        '401':
-          description: Nicht authentifiziert
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -90,8 +90,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Nicht authentifiziert
           content:
             application/json:
               schema:
@@ -122,8 +122,8 @@ paths:
             type: integer
             format: int32
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -134,8 +134,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -173,8 +173,8 @@ paths:
               $ref: '#/components/schemas/SupplierRequestDTO'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -185,8 +185,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -224,8 +224,8 @@ paths:
             type: integer
             format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -236,8 +236,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -280,8 +280,8 @@ paths:
               $ref: '#/components/schemas/PersonRequestDTO'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Verweis auf eine nicht existierende Entität.
           content:
             application/json:
               schema:
@@ -292,8 +292,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Verweis auf eine nicht existierende Entität.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -339,8 +339,8 @@ paths:
               $ref: '#/components/schemas/OrderStatus'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -353,8 +353,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -385,8 +385,8 @@ paths:
           schema:
             type: string
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -397,8 +397,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -438,8 +438,8 @@ paths:
               $ref: '#/components/schemas/UserPreferencesRequestDTO'
         required: true
       responses:
-        '401':
-          description: Nicht authentifiziert
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -450,8 +450,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Nicht authentifiziert
           content:
             application/json:
               schema:
@@ -481,8 +481,8 @@ paths:
       description: Gibt eine Liste von Lieferanten zurück.
       operationId: getAllSuppliers
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -493,8 +493,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -525,8 +525,8 @@ paths:
               $ref: '#/components/schemas/SupplierRequestDTO'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -537,8 +537,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -577,8 +577,8 @@ paths:
             type: integer
             format: int32
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -589,8 +589,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -630,8 +630,10 @@ paths:
               $ref: '#/components/schemas/CustomerIdRequestDTO'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: |-
+            Lieferantennummer bereits vorhanden für diesen Lieferanten.
+            Verweis auf eine nicht existierende Entität.
           content:
             application/json:
               schema:
@@ -642,10 +644,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: |-
-            Lieferantennummer bereits vorhanden für diesen Lieferanten.
-            Verweis auf eine nicht existierende Entität.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -675,8 +675,8 @@ paths:
       description: Gibt alle Personen zurück.
       operationId: getAllPersons
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -687,8 +687,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -719,8 +719,8 @@ paths:
               $ref: '#/components/schemas/PersonRequestDTO'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -731,8 +731,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -763,8 +763,8 @@ paths:
         \ sind."
       operationId: getAddresses
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -775,8 +775,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -808,8 +808,8 @@ paths:
               $ref: '#/components/schemas/AddressRequestDTO'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -820,8 +820,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1027,8 +1027,8 @@ paths:
           schema:
             type: string
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -1039,8 +1039,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1071,8 +1071,8 @@ paths:
               $ref: '#/components/schemas/OrderRequestDTO'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Verweis auf eine nicht existierende Entität.
           content:
             application/json:
               schema:
@@ -1083,8 +1083,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Verweis auf eine nicht existierende Entität.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1123,8 +1123,8 @@ paths:
             type: integer
             format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -1135,8 +1135,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1178,8 +1178,9 @@ paths:
                 $ref: '#/components/schemas/QuotationRequestDTO'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Zugehöriges Vergleichsangebot mit dem Index `index` existiert
+            bereits.
           content:
             application/json:
               schema:
@@ -1190,9 +1191,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Zugehöriges Vergleichsangebot mit dem Index `index` existiert
-            bereits.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1227,8 +1227,8 @@ paths:
             type: integer
             format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -1239,8 +1239,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1282,8 +1282,9 @@ paths:
                 $ref: '#/components/schemas/ItemRequestDTO'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Zugehöriger Artikel mit Artikelnummer `article_id` existiert
+            bereits.
           content:
             application/json:
               schema:
@@ -1294,9 +1295,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Zugehöriger Artikel mit Artikelnummer `article_id` existiert
-            bereits.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1330,8 +1330,8 @@ paths:
             type: integer
             format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -1342,8 +1342,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1390,8 +1390,8 @@ paths:
               $ref: '#/components/schemas/InvoiceRequestDTO'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Rechnung existiert bereits.
           content:
             application/json:
               schema:
@@ -1402,8 +1402,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Rechnung existiert bereits.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1440,8 +1440,8 @@ paths:
           schema:
             type: string
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -1452,8 +1452,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1504,8 +1504,8 @@ paths:
                   description: Die hochzuladende PDF-Datei.
                   format: binary
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -1517,8 +1517,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1556,8 +1556,8 @@ paths:
             type: integer
             format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -1568,8 +1568,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1599,8 +1599,8 @@ paths:
       description: Gibt alle Kostenstellen zurück.
       operationId: getAllCostCenters
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -1611,8 +1611,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1643,8 +1643,8 @@ paths:
               $ref: '#/components/schemas/CostCenterRequestDTO'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Kostenstelle mit diesem Namen existiert bereits.
           content:
             application/json:
               schema:
@@ -1655,8 +1655,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Kostenstelle mit diesem Namen existiert bereits.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1688,8 +1688,8 @@ paths:
             type: integer
             format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -1700,8 +1700,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1733,8 +1733,8 @@ paths:
             type: integer
             format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -1745,8 +1745,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1783,8 +1783,8 @@ paths:
               $ref: '#/components/schemas/OrderRequestDTO'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Verweis auf eine nicht existierende Entität.
           content:
             application/json:
               schema:
@@ -1795,8 +1795,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Verweis auf eine nicht existierende Entität.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1842,8 +1842,8 @@ paths:
             type: integer
             format: int32
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -1854,8 +1854,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1898,8 +1898,8 @@ paths:
               $ref: '#/components/schemas/QuotationRequestDTO'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -1910,8 +1910,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1957,8 +1957,8 @@ paths:
             type: integer
             format: int32
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -1969,8 +1969,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -2012,8 +2012,8 @@ paths:
               $ref: '#/components/schemas/ItemRequestDTO'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -2024,8 +2024,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -2057,8 +2057,8 @@ paths:
             type: integer
             format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -2069,8 +2069,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -2114,8 +2114,8 @@ paths:
               $ref: '#/components/schemas/ApprovalRequestDTO'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -2126,8 +2126,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -2169,8 +2169,8 @@ paths:
               $ref: '#/components/schemas/UpdateCostCenterDTO'
         required: true
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -2181,8 +2181,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -2212,8 +2212,8 @@ paths:
       description: Der `value` einer VAT ist zugleich dessen ID.
       operationId: getAllVats
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -2224,8 +2224,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -2251,8 +2251,8 @@ paths:
       description: Gibt alle Benutzer zurück.
       operationId: getAllUsers
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -2263,8 +2263,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -2298,8 +2298,8 @@ paths:
             type: integer
             format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -2310,8 +2310,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -2335,8 +2335,8 @@ paths:
       description: Gibt den aktuell authentifizierten Benutzer zurück.
       operationId: getCurrentUser
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -2347,8 +2347,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -2386,8 +2386,8 @@ paths:
             type: integer
             format: int32
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -2398,8 +2398,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -2423,8 +2423,8 @@ paths:
       description: Gibt eine Liste aller Lieferantenadressen zurück.
       operationId: getAddresses_1
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -2435,8 +2435,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -2471,8 +2471,8 @@ paths:
             type: integer
             format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -2483,8 +2483,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -2518,8 +2518,8 @@ paths:
             type: integer
             format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -2530,8 +2530,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -2566,8 +2566,8 @@ paths:
             type: integer
             format: int64
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -2578,8 +2578,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -2611,8 +2611,8 @@ paths:
         \ OrderStatus-Werte zuordnet."
       operationId: getOrderStates
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -2623,8 +2623,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -2661,8 +2661,8 @@ paths:
           schema:
             type: string
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -2673,8 +2673,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -2705,8 +2705,8 @@ paths:
       description: Gibt alle verfügbaren Währungen zurück.
       operationId: getAllCurrencies
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -2717,8 +2717,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -2751,8 +2751,8 @@ paths:
           schema:
             type: string
       responses:
-        '401':
-          description: Unauthorized
+        '409':
+          description: Conflict
           content:
             application/json:
               schema:
@@ -2763,8 +2763,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -3022,6 +3022,11 @@ components:
             - f
             - d
     PersonResponseDTO:
+      required:
+        - gender
+        - id
+        - name
+        - surname
       type: object
       properties:
         id:
@@ -3177,6 +3182,11 @@ components:
         name:
           type: string
     OrderResponseDTO:
+      required:
+        - content_description
+        - created_date
+        - id
+        - status
       type: object
       properties:
         id:
@@ -3272,8 +3282,7 @@ components:
       required:
         - company_city
         - company_name
-        - price
-        - quote_date
+        - has_quote
       type: object
       properties:
         company_name:
@@ -3282,20 +3291,36 @@ components:
           type: string
         quote_date:
           type: string
+          description: Only required if hasQuote = true
           format: date
+          nullable: true
         price:
           type: number
+          description: Only required if hasQuote = true
+          nullable: true
+        has_quote:
+          type: boolean
     QuotationResponseDTO:
+      required:
+        - company_city
+        - company_name
+        - has_quote
       type: object
       properties:
         index:
           type: integer
           format: int32
+        has_quote:
+          type: boolean
         quote_date:
           type: string
+          description: Only set if hasQuote = true
           format: date
+          nullable: true
         price:
           type: number
+          description: Only set if hasQuote = true
+          nullable: true
         company_name:
           type: string
         company_city:
@@ -3341,6 +3366,13 @@ components:
         - NETTO
         - BRUTTO
     ItemResponseDTO:
+      required:
+        - item_id
+        - name
+        - price_per_unit
+        - quantity
+        - vat
+        - vat_type
       type: object
       properties:
         item_id:
@@ -3368,6 +3400,9 @@ components:
         vat_type:
           $ref: '#/components/schemas/VatType'
     VatResponseDTO:
+      required:
+        - description
+        - value
       type: object
       properties:
         value:
@@ -3409,6 +3444,8 @@ components:
           format: int64
       description: Datenübertragungsobjekt zur Erstellung einer Rechnung
     InvoiceResponseDTO:
+      required:
+        - id
       type: object
       properties:
         id:
@@ -3537,7 +3574,10 @@ components:
           type: string
     UserResponseDTO:
       required:
+        - email
         - id
+        - name
+        - surname
       type: object
       properties:
         id:
@@ -3568,10 +3608,6 @@ components:
         number:
           type: integer
           format: int32
-        first:
-          type: boolean
-        last:
-          type: boolean
         number_of_elements:
           type: integer
           format: int32
@@ -3579,6 +3615,10 @@ components:
           $ref: '#/components/schemas/SortObject'
         pageable:
           $ref: '#/components/schemas/PageableObject'
+        first:
+          type: boolean
+        last:
+          type: boolean
         empty:
           type: boolean
     PageableObject:
@@ -3609,6 +3649,9 @@ components:
         unsorted:
           type: boolean
     OrderStatusHistoryResponseDTO:
+      required:
+        - status
+        - timestamp
       type: object
       properties:
         status:

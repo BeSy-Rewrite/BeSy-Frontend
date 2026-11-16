@@ -72,9 +72,11 @@ export class PersonDetailsComponent implements OnInit {
 
   userToPerson(user: UserResponseDTO): PersonResponseDTO {
     return {
+      id: user.id,
       name: user.name,
       surname: user.surname,
       email: user.email,
+      gender: PersonResponseDTO.GenderEnum.D,
     };
   }
 }

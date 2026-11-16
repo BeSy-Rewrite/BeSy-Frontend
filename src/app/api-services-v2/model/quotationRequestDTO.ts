@@ -12,7 +12,14 @@
 export interface QuotationRequestDTO { 
     company_name: string;
     company_city: string;
-    quote_date: string;
-    price: number;
+    /**
+     * Only required if hasQuote = true
+     */
+    quote_date?: string | null;
+    /**
+     * Only required if hasQuote = true
+     */
+    price?: number | null;
+    has_quote: boolean;
 }
 

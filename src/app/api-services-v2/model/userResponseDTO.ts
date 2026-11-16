@@ -11,8 +11,8 @@
 
 export interface UserResponseDTO { 
     id: number;
-    surname?: string;
-    name?: string;
-    email?: string;
+    surname: string;
+    name: string;
+    email: string;
 }
 

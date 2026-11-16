@@ -11,8 +11,8 @@ import { OrderStatus } from './orderStatus';
 
 
 export interface OrderStatusHistoryResponseDTO { 
-    status?: OrderStatus;
-    timestamp?: string;
+    status: OrderStatus;
+    timestamp: string;
 }
 export namespace OrderStatusHistoryResponseDTO {
 }

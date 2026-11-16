@@ -13,17 +13,17 @@ import { VatType } from './vatType';
 
 
 export interface ItemResponseDTO { 
-    item_id?: number;
-    name?: string;
-    price_per_unit?: number;
-    quantity?: number;
+    item_id: number;
+    name: string;
+    price_per_unit: number;
+    quantity: number;
     quantity_unit?: string;
     article_id?: string;
     comment?: string;
-    vat?: VatResponseDTO;
+    vat: VatResponseDTO;
     preferred_list?: PreferredList;
     preferred_list_number?: string;
-    vat_type?: VatType;
+    vat_type: VatType;
 }
 export namespace ItemResponseDTO {
 }
