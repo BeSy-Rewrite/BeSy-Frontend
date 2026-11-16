@@ -6,18 +6,21 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTabsModule } from '@angular/material/tabs';
 import { RouterModule } from '@angular/router';
+import { OrderResponseDTO } from '../../../../api-services-v2';
 import { ConfirmDialogComponent } from '../../../../components/confirm-dialog/confirm-dialog.component';
 import { OrderDocumentsComponent } from '../../../../components/documents/order-documents/order-documents.component';
 import { StateDisplayComponent } from '../../../../components/state-display/state-display.component';
-import { DisplayableOrder } from '../../../../models/displayable-order';
+import { BesyNumberPipe } from '../../../../utils/besy-number.pipe';
 import { EditingFormattedOrder } from '../editing-formatted-order';
 import { ItemsTabSaveStrategy } from '../saving/strategies/items-tab-save-strategy';
+import { MainOfferTabSaveStrategy } from '../saving/strategies/main-offer-tab-save-strategy';
 import { TAB_SAVE_STRATEGY, TabSaveStrategy } from '../saving/tab-save-strategy';
 import { OrderEditGeneralComponent } from '../tabs/order-edit-general/order-edit-general.component';
 import { OrderEditItemsComponent } from '../tabs/order-edit-items/order-edit-items/order-edit-items.component';
 import { OrderItemsStateService } from '../tabs/order-edit-items/order-items-state.service';
 import { ORDER_EDITING_TABS, OrderEditTabIdentifier } from '../tabs/order-edit-tab.config';
 import { OrderMainOfferComponent } from '../tabs/order-main-offer/order-main-offer/order-main-offer.component';
+import { SupplierChoiceComponent } from '../tabs/order-main-offer/supplier-choice/supplier-choice.component';
 
 type TabFormGroups = Record<OrderEditTabIdentifier, FormGroup>;
 
@@ -34,10 +37,13 @@ type TabFormGroups = Record<OrderEditTabIdentifier, FormGroup>;
     OrderDocumentsComponent,
     OrderEditItemsComponent,
     OrderMainOfferComponent,
+    BesyNumberPipe,
+    SupplierChoiceComponent,
   ],
   providers: [
     OrderItemsStateService,
     { provide: TAB_SAVE_STRATEGY, useClass: ItemsTabSaveStrategy, multi: true },
+    { provide: TAB_SAVE_STRATEGY, useClass: MainOfferTabSaveStrategy, multi: true },
   ],
   templateUrl: './order-edit.component.html',
   styleUrl: './order-edit.component.scss',
@@ -50,7 +56,7 @@ export class OrderEditComponent {
   private readonly formBuilder = inject(FormBuilder);
   private readonly dialog = inject(MatDialog);
 
-  protected readonly order = input.required<DisplayableOrder>();
+  protected readonly order = input.required<OrderResponseDTO>();
   /**
    * Formatted for use in FormGroups.
    * Autocompletable values are formatted as {@link AutocompleteOption}.
@@ -76,7 +82,7 @@ export class OrderEditComponent {
   }
 
   protected isTabEditable(tabIdentifier: OrderEditTabIdentifier): boolean {
-    const state = this.order().order.status;
+    const state = this.formattedOrder().status;
     if (!state) {
       console.error('Order status is undefined.');
       throw new Error('Order status is undefined.');
@@ -122,7 +128,9 @@ export class OrderEditComponent {
       return;
     }
 
-    strategy.revert();
+    const tabFormGroup = this.formGroup.get(identifier) as FormGroup;
+    strategy.revert(tabFormGroup);
+    tabFormGroup.markAsPristine();
   }
 
   protected revertAll(): void {
