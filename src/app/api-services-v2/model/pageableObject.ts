@@ -12,10 +12,10 @@ import { SortObject } from './sortObject';
 
 export interface PageableObject { 
     offset?: number;
-    paged?: boolean;
     sort?: SortObject;
-    page_size?: number;
     page_number?: number;
+    page_size?: number;
+    paged?: boolean;
     unpaged?: boolean;
 }
 

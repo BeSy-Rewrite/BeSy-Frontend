@@ -2,7 +2,8 @@
  * Utility functions for price conversion and formatting.
  * These functions are used to convert prices between different formats and calculate totals.
  */
-import { ItemResponseDTO } from '../api-services-v2';
+import { ItemResponseDTO, VatType } from '../api-services-v2';
+import { ItemTableModel } from '../pages/order/editing/tabs/order-edit-items/item-table-model';
 
 /**
  * Transforms a number or string into a German formatted price string, e.g. "1234.5" → "1.234,50"
@@ -79,12 +80,12 @@ export function calculateGrossPrice(netPrice: number, vatPercent: number): numbe
  * @param items The list of items to calculate the total net price for.
  * @returns The total net price.
  */
-export function calculateTotalNetPrice(items: ItemResponseDTO[]): number {
+export function calculateTotalNetPrice(items: ItemResponseDTO[] | ItemTableModel[]): number {
   let totalNetPrice = 0;
   for (const item of items) {
     let price = (item.price_per_unit ?? 0) * (item.quantity ?? 0);
-    if (item.vat_type === ItemResponseDTO.VatTypeEnum.BRUTTO) {
-      price = calculateNetPrice(price, item.vat?.value ?? 0);
+    if (item.vat_type === VatType.BRUTTO) {
+      price = calculateNetPrice(price, getVatValue(item));
     }
     totalNetPrice += price;
   }
@@ -96,12 +97,12 @@ export function calculateTotalNetPrice(items: ItemResponseDTO[]): number {
  * @param items The list of items to calculate the total gross price for.
  * @returns The total gross price.
  */
-export function calculateTotalGrossPrice(items: ItemResponseDTO[]): number {
+export function calculateTotalGrossPrice(items: ItemResponseDTO[] | ItemTableModel[]): number {
   let totalGrossPrice = 0;
   for (const item of items) {
     let price = (item.price_per_unit ?? 0) * (item.quantity ?? 0);
-    if (item.vat_type === ItemResponseDTO.VatTypeEnum.NETTO) {
-      price = calculateGrossPrice(price, item.vat?.value ?? 0);
+    if (item.vat_type === VatType.NETTO) {
+      price = calculateGrossPrice(price, getVatValue(item));
     }
     totalGrossPrice += price;
   }
@@ -113,10 +114,19 @@ export function calculateTotalGrossPrice(items: ItemResponseDTO[]): number {
  * @param items The list of items to calculate the total quantity for.
  * @returns The total quantity.
  */
-export function calculateTotalQuantity(items: ItemResponseDTO[]): number {
+export function calculateTotalQuantity(items: ItemResponseDTO[] | ItemTableModel[]): number {
   let totalQuantity = 0;
   for (const item of items) {
     totalQuantity += item.quantity ?? 0;
   }
   return totalQuantity;
+}
+
+function getVatValue(item: ItemResponseDTO | ItemTableModel): number {
+  if (item.vat?.value !== undefined) {
+    return item.vat.value;
+  } else if ('vat_value' in item && item.vat_value !== undefined) {
+    return item.vat_value;
+  }
+  return 0; // Default to 0 if VAT value is not available
 }

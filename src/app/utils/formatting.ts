@@ -2,9 +2,10 @@ import { environment } from '../../environments/environment';
 import {
   CostCenterResponseDTO,
   CurrencyResponseDTO,
-  ItemResponseDTO,
+  CustomerIdResponseDTO,
   OrderResponseDTO,
   PersonResponseDTO,
+  PreferredList,
   SupplierResponseDTO,
   UserResponseDTO,
   VatResponseDTO,
@@ -81,7 +82,19 @@ export function formatVat(vat: VatResponseDTO): string {
  * @returns Formatted supplier label or empty string.
  */
 export function formatSupplier(supplier: SupplierResponseDTO | undefined): string {
-  return supplier?.name ?? supplier?.website ?? '';
+  const name = supplier?.name ?? supplier?.website ?? '';
+  return name.trim();
+}
+
+/**
+ * Formats a customer ID into a display label (e.g., "123 (helpfull comment)").
+ * @param customerId Customer ID DTO.
+ * @returns Formatted customer ID label or empty string.
+ */
+export function formatCustomerId(customerId: CustomerIdResponseDTO): string {
+  return customerId.comment
+    ? `${customerId.customer_id} (${customerId.comment})`
+    : customerId.customer_id;
 }
 
 /**
@@ -112,9 +125,7 @@ export function formatCostCenter(center: CostCenterResponseDTO): string {
  * @param preferredList The preferred list enum value.
  * @returns The formatted preferred list string.
  */
-export function formatPreferredList(
-  preferredList: ItemResponseDTO.PreferredListEnum | undefined
-): string {
+export function formatPreferredList(preferredList: PreferredList | undefined): string {
   if (preferredList) {
     return PREFERRED_LIST_NAMES.get(preferredList) ?? preferredList;
   }

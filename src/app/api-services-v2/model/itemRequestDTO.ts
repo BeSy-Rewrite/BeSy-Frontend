@@ -7,6 +7,8 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { PreferredList } from './preferredList';
+import { VatType } from './vatType';
 
 
 export interface ItemRequestDTO { 
@@ -16,22 +18,12 @@ export interface ItemRequestDTO {
     quantity_unit?: string;
     article_id?: string;
     comment?: string;
-    preferred_list?: ItemRequestDTO.PreferredListEnum;
+    preferred_list?: PreferredList;
     preferred_list_number?: string;
     vat_value: number;
-    vat_type: ItemRequestDTO.VatTypeEnum;
+    vat_type: VatType;
 }
 export namespace ItemRequestDTO {
-    export const PreferredListEnum = {
-        RZ: 'RZ',
-        TA: 'TA'
-    } as const;
-    export type PreferredListEnum = typeof PreferredListEnum[keyof typeof PreferredListEnum];
-    export const VatTypeEnum = {
-        NETTO: 'netto',
-        BRUTTO: 'brutto'
-    } as const;
-    export type VatTypeEnum = typeof VatTypeEnum[keyof typeof VatTypeEnum];
 }
 
 

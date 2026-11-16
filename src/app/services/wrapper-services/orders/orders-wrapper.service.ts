@@ -21,8 +21,10 @@ import {
   OrderStatus,
   OrderStatusHistoryResponseDTO,
   PageOrderResponseDTO,
+  PreferredList,
   QuotationRequestDTO,
   QuotationResponseDTO,
+  VatType,
 } from '../../../api-services-v2';
 import { FilterRequestParams } from '../../../models/filter/filter-request-params';
 import {
@@ -443,7 +445,7 @@ export class OrdersWrapperService {
       vat_value: item.vat?.value?.toString(),
       preferred_list: item.preferred_list,
       preferred_list_number: item.preferred_list_number,
-      vat_type: item.vat_type ?? 'netto',
+      vat_type: item.vat_type ?? VatType.NETTO,
     }));
   }
 
@@ -476,10 +478,10 @@ export class OrdersWrapperService {
       comment: item.comment,
       vat_value: Number.parseFloat(vatValue),
       // preferred_list is optional in both models; cast to match generated enum type
-      preferred_list: item.preferred_list as ItemRequestDTO.PreferredListEnum | undefined,
+      preferred_list: item.preferred_list as PreferredList | undefined,
       preferred_list_number: item.preferred_list_number,
       // cast vat_type to the generated enum type ('netto' | 'brutto')
-      vat_type: item.vat_type as ItemRequestDTO.VatTypeEnum,
+      vat_type: item.vat_type as VatType,
     };
   }
 

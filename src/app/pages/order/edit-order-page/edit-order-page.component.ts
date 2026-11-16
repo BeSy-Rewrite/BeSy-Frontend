@@ -43,8 +43,10 @@ import {
   CostCenterResponseDTO,
   OrderResponseDTO,
   OrderStatus,
+  PreferredList,
   SupplierResponseDTO,
   VatResponseDTO,
+  VatType,
 } from '../../../api-services-v2';
 import { ConfirmDialogComponent } from '../../../components/confirm-dialog/confirm-dialog.component';
 import { OrderDocumentsComponent } from '../../../components/documents/order-documents/order-documents.component';
@@ -116,9 +118,9 @@ export interface ItemTableModel {
   comment?: string;
   vat_value?: string; // aus RequestDTO
   vat?: VatResponseDTO; // aus ResponseDTO
-  preferred_list?: 'RZ' | 'TA';
+  preferred_list?: PreferredList;
   preferred_list_number?: string;
-  vat_type: 'netto' | 'brutto';
+  vat_type: VatType;
 }
 
 export const ORDER_EDIT_TABS = [
@@ -292,7 +294,7 @@ export class EditOrderPageComponent implements OnInit, HasUnsavedChanges, OnDest
       const quantity = item.quantity ?? 0;
 
       const vat = Number(item.vat_value) || 0;
-      const vatMultiplier = item.vat_type === 'netto' ? 1 + vat / 100 : 1;
+      const vatMultiplier = item.vat_type === VatType.NETTO ? 1 + vat / 100 : 1;
 
       return total + price * quantity * vatMultiplier;
     }, 0);

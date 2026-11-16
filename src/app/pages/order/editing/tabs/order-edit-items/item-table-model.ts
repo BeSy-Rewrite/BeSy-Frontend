@@ -1,4 +1,4 @@
-import { VatResponseDTO } from '../../../../../api-services-v2';
+import { PreferredList, VatResponseDTO, VatType } from '../../../../../api-services-v2';
 
 export interface ItemTableModel {
   position?: number;
@@ -11,7 +11,7 @@ export interface ItemTableModel {
   comment?: string;
   vat_value?: number;
   vat?: VatResponseDTO;
-  preferred_list?: 'RZ' | 'TA';
+  preferred_list?: PreferredList;
   preferred_list_number?: string;
-  vat_type: 'netto' | 'brutto';
+  vat_type: VatType;
 }

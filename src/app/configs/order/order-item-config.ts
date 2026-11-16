@@ -1,4 +1,5 @@
 import { Validators } from '@angular/forms';
+import { VatType } from '../../api-services-v2';
 import { FormConfig } from '../../components/form-component/form-component.component';
 
 export const ORDER_ITEM_FORM_CONFIG: FormConfig = {
@@ -29,10 +30,10 @@ export const ORDER_ITEM_FORM_CONFIG: FormConfig = {
       type: 'radio',
       required: true,
       options: [
-        { label: 'Netto', value: 'netto' },
-        { label: 'Brutto', value: 'brutto' },
+        { label: 'Netto', value: VatType.NETTO },
+        { label: 'Brutto', value: VatType.BRUTTO },
       ],
-      defaultValue: 'brutto',
+      defaultValue: VatType.BRUTTO,
       tooltip:
         'Geben Sie an, ob der Stückpreis als Netto- oder Bruttopreis verstanden werden soll.',
     },
