@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { OrderResolver } from './order.resolver';
+import { DisplayableOrderResolver } from './displayable-order.resolver';
 
 describe('OrderResolver', () => {
-  let resolver: OrderResolver;
+  let resolver: DisplayableOrderResolver;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    resolver = TestBed.inject(OrderResolver);
+    resolver = TestBed.inject(DisplayableOrderResolver);
   });
 
   it('should be created', () => {

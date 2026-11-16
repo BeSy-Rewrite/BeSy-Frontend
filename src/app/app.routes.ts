@@ -19,10 +19,11 @@ import { EditSuppliersPageComponent } from './pages/suppliers/edit-suppliers-pag
 import { SuppliersPageComponent } from './pages/suppliers/suppliers-page/suppliers-page.component';
 import { UnauthorizedComponent } from './pages/unauthorized/unauthorized.component';
 import { WrapPageComponent } from './pages/wrap/wrap-page.component';
+import { DisplayableOrderResolver } from './resolver/displayable-order.resolver';
 import { EditOrderResolver } from './resolver/edit-order.resolver';
 import { EditPersonResolver } from './resolver/edit-person.resolver';
 import { EditSupplierResolver } from './resolver/edit-supplier.resolver';
-import { OrderResolver } from './resolver/order.resolver';
+import { orderResolver } from './resolver/order.resolver';
 
 export const routes: Routes = [
   {
@@ -30,7 +31,7 @@ export const routes: Routes = [
     component: OrderEditComponent,
     canActivate: [DefaultGuard],
     resolve: {
-      order: OrderResolver,
+      order: orderResolver,
       formattedOrder: formattedOrderResolver,
     },
   },
@@ -74,7 +75,7 @@ export const routes: Routes = [
     path: 'orders/:id',
     component: ViewOrderPageComponent,
     resolve: {
-      order: OrderResolver,
+      order: DisplayableOrderResolver,
     },
     canActivate: [DefaultGuard],
   },

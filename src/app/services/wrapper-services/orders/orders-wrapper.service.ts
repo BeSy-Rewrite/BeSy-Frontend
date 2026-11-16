@@ -218,6 +218,19 @@ export class OrdersWrapperService {
     );
   }
 
+  getOrderByIdOrOrderNumber(orderIdOrNumber: number | string): Observable<OrderResponseDTO> {
+    if (typeof orderIdOrNumber === 'string' && orderIdOrNumber.includes('-')) {
+      return from(this.getOrderByOrderNumber(orderIdOrNumber));
+    }
+
+    const orderId =
+      typeof orderIdOrNumber === 'string' ? Number.parseInt(orderIdOrNumber) : orderIdOrNumber;
+    if (Number.isNaN(orderId)) {
+      return throwError(() => new Error(`Invalid order ID: ${orderIdOrNumber}`));
+    }
+    return from(this.getOrderById(orderId));
+  }
+
   async deleteOrder(orderId: number): Promise<void> {
     return await lastValueFrom(
       this.ordersService.deleteOrder(orderId).pipe(tap(() => this.onOrdersChanged()))
