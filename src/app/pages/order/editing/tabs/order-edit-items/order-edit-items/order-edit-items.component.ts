@@ -151,7 +151,6 @@ export class OrderEditItemsComponent implements OrderEditTabComponent, OnInit {
   openUpdateItemDialog(oldItem: ItemTableModel): void {
     this.openItemDialog(oldItem, updatedItem => {
       if (updatedItem) {
-        console.log('Updating item:', oldItem, 'to', updatedItem);
         this.itemsState.updateItem(oldItem, updatedItem);
       }
     });

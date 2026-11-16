@@ -43,8 +43,7 @@ export const ORDER_MAIN_OFFER_FORM_CONFIG: FormConfig = {
       label: 'Preis des Hauptangebots (netto)',
       type: 'text',
       required: false,
-      editable: true,
-      //validators: [Validators.pattern('^\\d+,\\d{2}$')]
+      editable: false,
       tooltip:
         'Der Preis des Hauptangebots ist der Gesamtpreis (netto) des Angebots, welches für die Bestellung zugrunde gelegt wird.',
     },

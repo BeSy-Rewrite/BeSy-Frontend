@@ -69,7 +69,7 @@ export class ItemsTabSaveStrategy implements TabSaveStrategy {
     );
   }
 
-  revert(): void {
+  revert(_formGroup: FormGroup): void {
     this.itemsState.resetItemList();
   }
 }

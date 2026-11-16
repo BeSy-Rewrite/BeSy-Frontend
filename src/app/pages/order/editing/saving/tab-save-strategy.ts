@@ -11,7 +11,7 @@ export interface TabSaveStrategy {
     order: EditingFormattedOrder
   ): Observable<Partial<EditingFormattedOrder>>;
 
-  revert(): void;
+  revert(formGroup: FormGroup): void;
 }
 
 /** Multi-Provider-Token – jede Tab-Strategy registriert sich hierüber. */
