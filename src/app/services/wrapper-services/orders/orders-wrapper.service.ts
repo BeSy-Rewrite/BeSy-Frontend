@@ -16,6 +16,7 @@ import {
   ItemRequestDTO,
   ItemResponseDTO,
   OrderControllerService,
+  OrderPatchDTO,
   OrderRequestDTO,
   OrderResponseDTO,
   OrderStatus,
@@ -355,8 +356,8 @@ export class OrdersWrapperService {
     return await lastValueFrom(this.ordersService.updateOrderApprovals(orderId, requestBody));
   }
 
-  async patchOrderById(orderId: number, requestBody: any): Promise<OrderResponseDTO> {
-    return await lastValueFrom(this.ordersService.updateOrder(orderId, requestBody));
+  patchOrderById(orderId: number, requestBody: OrderPatchDTO): Observable<OrderResponseDTO> {
+    return this.ordersService.updateOrder(orderId, requestBody);
   }
 
   /**
@@ -542,7 +543,6 @@ export class OrdersWrapperService {
       currency_short: formattedOrder.currency?.value,
       comment: formattedOrder.comment,
       comment_for_supplier: formattedOrder.comment_for_supplier,
-      quote_number: formattedOrder.quote_number,
       quote_sign: formattedOrder.quote_sign,
       quote_date: convertToISODateString(formattedOrder.quote_date),
       quote_price: parseGermanPriceToNumber(formattedOrder.quote_price),

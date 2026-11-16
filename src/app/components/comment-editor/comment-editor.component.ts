@@ -59,7 +59,7 @@ export class CommentEditorComponent implements OnInit, OnChanges {
     }
     this.orderService
       .patchOrderById(this.internalOrder.id, { comment: this.commentControl.value })
-      .then(updatedOrder => {
+      .subscribe(updatedOrder => {
         this.internalOrder = updatedOrder;
         this.commentControl.setValue(this.internalOrder?.comment);
       });

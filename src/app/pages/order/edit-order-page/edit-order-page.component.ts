@@ -41,6 +41,7 @@ import {
   ApprovalRequestDTO,
   ApprovalResponseDTO,
   CostCenterResponseDTO,
+  OrderPatchDTO,
   OrderResponseDTO,
   OrderStatus,
   PreferredList,
@@ -2061,7 +2062,12 @@ export class EditOrderPageComponent implements OnInit, HasUnsavedChanges, OnDest
     // Submit the patch to the backend and update the local formattedOrderDTO with the response
     try {
       this.formattedOrderDTO = await this.orderWrapperService.mapOrderResponseToFormatted(
-        await this.orderWrapperService.patchOrderById(this.formattedOrderDTO.id!, changedFields)
+        await lastValueFrom(
+          this.orderWrapperService.patchOrderById(
+            this.formattedOrderDTO.id!,
+            changedFields as OrderPatchDTO
+          )
+        )
       );
       this._notifications.open('Bestellung wurde erfolgreich aktualisiert.', undefined, {
         duration: 3000,

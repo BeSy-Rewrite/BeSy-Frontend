@@ -206,7 +206,6 @@ export class OrderSubresourceResolverService {
     data.currency = '';
     data.comment = order.comment ?? '';
     data.comment_for_supplier = order.comment_for_supplier ?? '';
-    data.quote_number = order.quote_number ?? '';
     data.quote_sign = order.quote_sign ?? '';
     data.quote_date = formatDate(order.quote_date);
     data.quote_price = formatPriceToGerman(order.quote_price ?? 0, order.currency?.code ?? 'EUR');

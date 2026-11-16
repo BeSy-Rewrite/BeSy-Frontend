@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { catchError, forkJoin, map, Observable, of } from 'rxjs';
-import { OrderRequestDTO, OrderResponseDTO } from '../../../../api-services-v2';
+import { OrderPatchDTO, OrderResponseDTO } from '../../../../api-services-v2';
 import {
   AutocompleteOption,
   createAutocompleteOption,
@@ -86,17 +86,16 @@ export class EditOrderFormattingService {
    * @param formattedOrder The formatted order to convert
    * @returns OrderRequestDTO The request DTO ready for API submission
    */
-  mapFormattedOrderToRequest(formattedOrder: EditingFormattedOrder): OrderRequestDTO {
+  mapFormattedOrderToRequest(formattedOrder: EditingFormattedOrder): OrderPatchDTO {
     return {
       primary_cost_center_id: formattedOrder.primary_cost_center_id?.value?.id,
       booking_year: formattedOrder.booking_year?.slice(-2), // Get last 2 digits
       legacy_alias: formattedOrder.legacy_alias,
       owner_id: formattedOrder.owner_id,
-      content_description: formattedOrder.content_description ?? '',
+      content_description: formattedOrder.content_description,
       currency_short: formattedOrder.currency?.value?.code,
       comment: formattedOrder.comment,
       comment_for_supplier: formattedOrder.comment_for_supplier,
-      quote_number: formattedOrder.quote_number,
       quote_sign: formattedOrder.quote_sign,
       quote_date: convertToISODateString(formattedOrder.quote_date),
       quote_price: parseGermanPriceToNumber(formattedOrder.quote_price),
