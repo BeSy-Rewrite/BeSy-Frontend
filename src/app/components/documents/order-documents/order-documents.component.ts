@@ -117,6 +117,7 @@ export class OrderDocumentsComponent {
       showCondition: this.hasFile,
       action: row =>
         window.open(`${environment.paperlessUrl}/documents/${row.dto.paperless_id}`, '_blank'),
+      inMenu: true,
     },
     {
       id: 'upload',
@@ -135,6 +136,7 @@ export class OrderDocumentsComponent {
       type: 'button',
       showCondition: row => this.isIdle(row) && this.hasFile(row),
       action: row => this.openUploadDialog(row.dto),
+      inMenu: true,
     },
     {
       id: 'edit',
@@ -144,6 +146,7 @@ export class OrderDocumentsComponent {
       type: 'button',
       showCondition: this.isEditable,
       action: row => this.openEditDialog(row.dto),
+      inMenu: true,
     },
     {
       id: 'unlink',
@@ -153,6 +156,7 @@ export class OrderDocumentsComponent {
       type: 'button',
       showCondition: row => this.isIdle(row) && this.hasFile(row),
       action: row => this.confirmUnlink(row.dto),
+      inMenu: true,
     },
     {
       id: 'delete',
@@ -162,6 +166,7 @@ export class OrderDocumentsComponent {
       type: 'button',
       showCondition: this.isEditable,
       action: row => this.confirmDelete(row.dto),
+      inMenu: true,
     },
   ];
 
