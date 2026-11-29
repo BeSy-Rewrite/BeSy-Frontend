@@ -11,6 +11,6 @@
 
 export interface UserPreferencesRequestDTO { 
     preference_type: string;
-    preferences: any;
+    preferences: { [key: string]: any; };
 }
 

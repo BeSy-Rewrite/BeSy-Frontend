@@ -15,11 +15,11 @@ export interface QuotationResponseDTO {
     /**
      * Only set if hasQuote = true
      */
-    quote_date?: string | null;
+    quote_date?: string;
     /**
      * Only set if hasQuote = true
      */
-    price?: number | null;
+    price?: number;
     company_name: string;
     company_city: string;
 }

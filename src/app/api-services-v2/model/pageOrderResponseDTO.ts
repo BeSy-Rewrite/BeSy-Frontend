@@ -18,11 +18,11 @@ export interface PageOrderResponseDTO {
     size?: number;
     content?: Array<OrderResponseDTO>;
     number?: number;
+    first?: boolean;
+    last?: boolean;
     number_of_elements?: number;
     sort?: SortObject;
     pageable?: PageableObject;
-    first?: boolean;
-    last?: boolean;
     empty?: boolean;
 }
 

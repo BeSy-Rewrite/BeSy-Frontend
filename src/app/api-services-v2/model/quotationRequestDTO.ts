@@ -15,11 +15,11 @@ export interface QuotationRequestDTO {
     /**
      * Only required if hasQuote = true
      */
-    quote_date?: string | null;
+    quote_date?: string;
     /**
      * Only required if hasQuote = true
      */
-    price?: number | null;
+    price?: number;
     has_quote: boolean;
 }
 

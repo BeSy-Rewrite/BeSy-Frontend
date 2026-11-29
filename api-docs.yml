@@ -1,4 +1,4 @@
-openapi: 3.0.1
+openapi: 3.1.0
 info:
   title: BeSy API
   description: API des Bestellsystems
@@ -28,14 +28,14 @@ paths:
               $ref: '#/components/schemas/UserPreferencesRequestDTO'
         required: true
       responses:
-        '400':
-          description: Ungültige Anfrage
+        '404':
+          description: Benutzerpräferenz nicht gefunden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Nicht authentifiziert
+        '400':
+          description: Ungültige Anfrage
           content:
             application/json:
               schema:
@@ -46,20 +46,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Benutzerpräferenz nicht gefunden
+        '401':
+          description: Nicht authentifiziert
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Interner Serverfehler
+        '200':
+          description: Benutzerpräferenzen erfolgreich aktualisiert
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/UserPreferencesResponseDTO'
-        '200':
-          description: Benutzerpräferenzen erfolgreich aktualisiert
+        '500':
+          description: Interner Serverfehler
           content:
             application/json:
               schema:
@@ -78,14 +78,14 @@ paths:
             type: integer
             format: int32
       responses:
-        '400':
-          description: Ungültige Anfrage
+        '404':
+          description: Benutzerpräferenz nicht gefunden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Nicht authentifiziert
+        '400':
+          description: Ungültige Anfrage
           content:
             application/json:
               schema:
@@ -96,16 +96,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Benutzerpräferenz nicht gefunden
+        '401':
+          description: Nicht authentifiziert
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Interner Serverfehler
         '204':
           description: Benutzerpräferenz erfolgreich gelöscht
+        '500':
+          description: Interner Serverfehler
   /api/v2/suppliers/{supplier-id}:
     get:
       tags:
@@ -122,14 +122,14 @@ paths:
             type: integer
             format: int32
       responses:
-        '400':
-          description: Bad Request
+        '404':
+          description: Lieferant nicht gefunden.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -140,8 +140,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Lieferant nicht gefunden.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -173,14 +173,14 @@ paths:
               $ref: '#/components/schemas/SupplierRequestDTO'
         required: true
       responses:
-        '400':
-          description: Bad Request
+        '404':
+          description: Lieferant nicht gefunden.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -191,8 +191,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Lieferant nicht gefunden.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -224,14 +224,14 @@ paths:
             type: integer
             format: int64
       responses:
-        '400':
-          description: Bad Request
+        '404':
+          description: Person nicht gefunden.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -242,8 +242,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Person nicht gefunden.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -280,14 +280,14 @@ paths:
               $ref: '#/components/schemas/PersonRequestDTO'
         required: true
       responses:
-        '400':
-          description: Bad Request
+        '404':
+          description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -298,24 +298,181 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Not Found
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Interner Serverfehler.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PersonResponseDTO'
         '200':
           description: Person erfolgreich aktualisiert.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/PersonResponseDTO'
+        '500':
+          description: Interner Serverfehler.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonResponseDTO'
+  /api/v2/orders/{orderId}/documents/{documentId}/file:
+    get:
+      tags:
+        - document-controller
+      operationId: getFile
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: documentId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '200':
+          description: OK
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+    put:
+      tags:
+        - document-controller
+      operationId: uploadFile
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: documentId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+              required:
+                - file
+      responses:
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/DocumentResponseDTO'
+    delete:
+      tags:
+        - document-controller
+      operationId: unlinkFile
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: documentId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/DocumentResponseDTO'
   /api/v2/orders/{order-id}/status:
     put:
       tags:
@@ -339,16 +496,16 @@ paths:
               $ref: '#/components/schemas/OrderStatus'
         required: true
       responses:
-        '400':
-          description: "Löschen nicht erlaubt, nutze DELETE endpoint! Ungültiger Statusü\
-            bergang von `old_status` zu `new_status`. primary_cost_center_id darf\
-            \ nicht null sein."
+        '404':
+          description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: "Löschen nicht erlaubt, nutze DELETE endpoint! Ungültiger Statusü\
+            bergang von `old_status` zu `new_status`. primary_cost_center_id darf\
+            \ nicht null sein."
           content:
             application/json:
               schema:
@@ -359,8 +516,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Not Found
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -385,14 +542,14 @@ paths:
           schema:
             type: string
       responses:
-        '400':
-          description: Bad Request
+        '404':
+          description: Benutzer nicht gefunden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -403,8 +560,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Benutzer nicht gefunden
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -438,14 +595,14 @@ paths:
               $ref: '#/components/schemas/UserPreferencesRequestDTO'
         required: true
       responses:
-        '400':
-          description: Ungültige Anfrage
+        '404':
+          description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Nicht authentifiziert
+        '400':
+          description: Ungültige Anfrage
           content:
             application/json:
               schema:
@@ -456,8 +613,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Not Found
+        '401':
+          description: Nicht authentifiziert
           content:
             application/json:
               schema:
@@ -481,14 +638,14 @@ paths:
       description: Gibt eine Liste von Lieferanten zurück.
       operationId: getAllSuppliers
       responses:
-        '400':
-          description: Bad Request
+        '404':
+          description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -499,8 +656,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Not Found
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -525,14 +682,14 @@ paths:
               $ref: '#/components/schemas/SupplierRequestDTO'
         required: true
       responses:
-        '400':
-          description: Ungültige Eingabe(n).
+        '404':
+          description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Ungültige Eingabe(n).
           content:
             application/json:
               schema:
@@ -543,20 +700,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Not Found
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Interner Serverfehler.
+        '201':
+          description: Lieferant erfolgreich erstellt.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/SupplierWithAddressResponseDTO'
-        '201':
-          description: Lieferant erfolgreich erstellt.
+        '500':
+          description: Interner Serverfehler.
           content:
             application/json:
               schema:
@@ -577,14 +734,14 @@ paths:
             type: integer
             format: int32
       responses:
-        '400':
-          description: Bad Request
+        '404':
+          description: Lieferant nicht gefunden.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -595,8 +752,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Lieferant nicht gefunden.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -630,14 +787,14 @@ paths:
               $ref: '#/components/schemas/CustomerIdRequestDTO'
         required: true
       responses:
-        '400':
-          description: Bad Request
+        '404':
+          description: Lieferant nicht gefunden.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -650,8 +807,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Lieferant nicht gefunden.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -675,14 +832,14 @@ paths:
       description: Gibt alle Personen zurück.
       operationId: getAllPersons
       responses:
-        '400':
-          description: Bad Request
+        '404':
+          description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -693,8 +850,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Not Found
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -719,14 +876,14 @@ paths:
               $ref: '#/components/schemas/PersonRequestDTO'
         required: true
       responses:
-        '400':
-          description: Bad Request
+        '404':
+          description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -737,8 +894,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Not Found
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -763,14 +920,14 @@ paths:
         \ sind."
       operationId: getAddresses
       responses:
-        '400':
-          description: Bad Request
+        '404':
+          description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -781,8 +938,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Not Found
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -808,14 +965,14 @@ paths:
               $ref: '#/components/schemas/AddressRequestDTO'
         required: true
       responses:
-        '400':
-          description: Ungültige Eingabe(n).
+        '404':
+          description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Ungültige Eingabe(n).
           content:
             application/json:
               schema:
@@ -826,8 +983,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Not Found
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1027,14 +1184,14 @@ paths:
           schema:
             type: string
       responses:
-        '400':
-          description: Bad Request
+        '404':
+          description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -1045,8 +1202,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Not Found
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1071,14 +1228,14 @@ paths:
               $ref: '#/components/schemas/OrderRequestDTO'
         required: true
       responses:
-        '400':
-          description: Bad Request
+        '404':
+          description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -1089,8 +1246,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Not Found
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1107,6 +1264,99 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OrderResponseDTO'
+  /api/v2/orders/{orderId}/documents:
+    get:
+      tags:
+        - document-controller
+      operationId: getAllDocuments
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DocumentResponseDTO'
+    post:
+      tags:
+        - document-controller
+      operationId: createDocument
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentRequestDTO'
+        required: true
+      responses:
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/DocumentResponseDTO'
   /api/v2/orders/{order-id}/quotations:
     get:
       tags:
@@ -1123,14 +1373,14 @@ paths:
             type: integer
             format: int64
       responses:
-        '400':
-          description: Bad Request
+        '404':
+          description: Bestellung nicht gefunden.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -1141,8 +1391,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Bestellung nicht gefunden.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1178,14 +1428,14 @@ paths:
                 $ref: '#/components/schemas/QuotationRequestDTO'
         required: true
       responses:
-        '400':
-          description: Bestellstatus befindet sich nicht in Bearbeitung (`IN_PROGRESS`)!
+        '404':
+          description: Bestellung nicht gefunden.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bestellstatus befindet sich nicht in Bearbeitung (`IN_PROGRESS`)!
           content:
             application/json:
               schema:
@@ -1197,8 +1447,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Bestellung nicht gefunden.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1227,14 +1477,14 @@ paths:
             type: integer
             format: int64
       responses:
-        '400':
-          description: Bad Request
+        '404':
+          description: Bestellung nicht gefunden.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -1245,8 +1495,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Bestellung nicht gefunden.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1282,14 +1532,14 @@ paths:
                 $ref: '#/components/schemas/ItemRequestDTO'
         required: true
       responses:
-        '400':
-          description: Bestellstatus befindet sich nicht in Bearbeitung (`IN_PROGRESS`)!
+        '404':
+          description: Bestellung nicht gefunden.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bestellstatus befindet sich nicht in Bearbeitung (`IN_PROGRESS`)!
           content:
             application/json:
               schema:
@@ -1301,8 +1551,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Bestellung nicht gefunden.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1315,232 +1565,6 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/ItemResponseDTO'
-  /api/v2/orders/{order-id}/invoices:
-    get:
-      tags:
-        - order-controller
-      description: Gibt die Rechnungen der angegebenen Bestellung zurück.
-      operationId: getOrderInvoices
-      parameters:
-        - name: order-id
-          in: path
-          description: ID der Bestellung
-          required: true
-          schema:
-            type: integer
-            format: int64
-      responses:
-        '400':
-          description: Bad Request
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Bestellung nicht gefunden.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '200':
-          description: Liste der zugehörigen Rechnungen
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/InvoiceResponseDTO'
-        '500':
-          description: Interner Serverfehler.
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/InvoiceResponseDTO'
-    post:
-      tags:
-        - order-controller
-      description: Erstellt eine Rechnung für die angegebene Bestellung.
-      operationId: createOrderInvoice
-      parameters:
-        - name: order-id
-          in: path
-          description: ID der Bestellung
-          required: true
-          schema:
-            type: integer
-            format: int64
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/InvoiceRequestDTO'
-        required: true
-      responses:
-        '400':
-          description: Ungültige Anfrage (z. B. falscher Bestellstatus).
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Rechnung existiert bereits.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Bestellung oder Kostenstelle nicht gefunden.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Interner Serverfehler.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/InvoiceResponseDTO'
-        '200':
-          description: Rechnung erfolgreich erstellt
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/InvoiceResponseDTO'
-  /api/v2/orders/invoice/{invoice-id}/document:
-    get:
-      tags:
-        - order-controller
-      description: Gibt das vollständige PDF-Dokument zur angegebenen Rechnung zurück.
-      operationId: getPdfOfInvoice
-      parameters:
-        - name: invoice-id
-          in: path
-          description: 'ID der Rechnung, für die das PDF heruntergeladen wird.'
-          required: true
-          schema:
-            type: string
-      responses:
-        '400':
-          description: Bad Request
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Interner Serverfehler.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Rechnung nicht gefunden.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '200':
-          description: PDF erfolgreich zurückgegeben
-          content:
-            application/pdf:
-              schema:
-                type: string
-                format: binary
-    post:
-      tags:
-        - order-controller
-      description: Lädt eine PDF-Datei hoch und verknüpft sie nach der Verarbeitung
-        mit der angegebenen Rechnung. Jede Rechnung kann ausschließlich mit einem
-        PDF-Dokument verknüpft werden.
-      operationId: uploadOrderInvoicePdf
-      parameters:
-        - name: invoice-id
-          in: path
-          description: 'Die ID der Rechnung, mit der das Dokument verknüpft werden soll'
-          required: true
-          schema:
-            type: string
-      requestBody:
-        content:
-          multipart/form-data:
-            schema:
-              required:
-                - file
-              type: object
-              properties:
-                file:
-                  type: string
-                  description: Die hochzuladende PDF-Datei.
-                  format: binary
-      responses:
-        '400':
-          description: Diese Rechnung besitzt bereits ein verknüpftes Dokument mit
-            der id `paperless_id`.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Fehler beim Hochladen des Dokumentes. Interner Serverfehler.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Rechnung nicht gefunden.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '200':
-          description: Dokument erfolgreich hochgeladen und mit der Rechnung verknüpft
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/InvoiceResponseDTO'
   /api/v2/insy/{order-id}:
     post:
       tags:
@@ -1556,14 +1580,14 @@ paths:
             type: integer
             format: int64
       responses:
-        '400':
-          description: Bad Request
+        '404':
+          description: Bestellung nicht gefunden.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -1574,20 +1598,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Bestellung nicht gefunden.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Interner Serverfehler.
+        '200':
+          description: Bestellung erfolgreich an Insy gesendet.
           content:
             application/json:
               schema:
                 type: string
-        '200':
-          description: Bestellung erfolgreich an Insy gesendet.
+        '500':
+          description: Interner Serverfehler.
           content:
             application/json:
               schema:
@@ -1599,14 +1623,14 @@ paths:
       description: Gibt alle Kostenstellen zurück.
       operationId: getAllCostCenters
       responses:
-        '400':
-          description: Bad Request
+        '404':
+          description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -1617,8 +1641,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Not Found
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1643,14 +1667,14 @@ paths:
               $ref: '#/components/schemas/CostCenterRequestDTO'
         required: true
       responses:
-        '400':
-          description: Bad Request
+        '404':
+          description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -1661,8 +1685,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Not Found
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1673,6 +1697,153 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CostCenterResponseDTO'
+  /api/v2/orders/{orderId}/documents/{documentId}:
+    get:
+      tags:
+        - document-controller
+      operationId: getDocumentById
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: documentId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/DocumentResponseDTO'
+    delete:
+      tags:
+        - document-controller
+      operationId: deleteDocument
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: documentId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '200':
+          description: OK
+    patch:
+      tags:
+        - document-controller
+      operationId: updateDocument
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: documentId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentUpdateDTO'
+        required: true
+      responses:
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/DocumentResponseDTO'
   /api/v2/orders/{order-id}:
     get:
       tags:
@@ -1688,14 +1859,14 @@ paths:
             type: integer
             format: int64
       responses:
-        '400':
-          description: Bad Request
+        '404':
+          description: Bestellung nicht gefunden.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -1706,8 +1877,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Bestellung nicht gefunden.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1733,14 +1904,14 @@ paths:
             type: integer
             format: int64
       responses:
-        '400':
-          description: Bestellstatus befindet sich nicht in gültigem Bestellstatus!
+        '404':
+          description: Bestellung mit der angegebenen ID nicht gefunden.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bestellstatus befindet sich nicht in gültigem Bestellstatus!
           content:
             application/json:
               schema:
@@ -1751,8 +1922,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Bestellung mit der angegebenen ID nicht gefunden.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1783,14 +1954,14 @@ paths:
               $ref: '#/components/schemas/OrderPatchDTO'
         required: true
       responses:
-        '400':
-          description: Bestellstatus befindet sich nicht in Bearbeitung (`IN_PROGRESS`)!
+        '404':
+          description: Bestellung nicht gefunden.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bestellstatus befindet sich nicht in Bearbeitung (`IN_PROGRESS`)!
           content:
             application/json:
               schema:
@@ -1801,8 +1972,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Bestellung nicht gefunden.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1842,14 +2013,14 @@ paths:
             type: integer
             format: int32
       responses:
-        '400':
-          description: Bestellstatus befindet sich nicht in Bearbeitung (`IN_PROGRESS`)!
+        '404':
+          description: Bestellung nicht gefunden. Vergleichsartikel nicht gefunden.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bestellstatus befindet sich nicht in Bearbeitung (`IN_PROGRESS`)!
           content:
             application/json:
               schema:
@@ -1860,16 +2031,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Bestellung nicht gefunden. Vergleichsartikel nicht gefunden.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Interner Serverfehler.
         '204':
           description: Vergleichsartikel erfolgreich gelöscht (No Content).
+        '500':
+          description: Interner Serverfehler.
     patch:
       tags:
         - order-controller
@@ -1898,14 +2069,14 @@ paths:
               $ref: '#/components/schemas/QuotationRequestDTO'
         required: true
       responses:
-        '400':
-          description: Bestellstatus befindet sich nicht in Bearbeitung (`IN_PROGRESS`)!
+        '404':
+          description: Bestellung nicht gefunden. Angebot nicht gefunden.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bestellstatus befindet sich nicht in Bearbeitung (`IN_PROGRESS`)!
           content:
             application/json:
               schema:
@@ -1916,8 +2087,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Bestellung nicht gefunden. Angebot nicht gefunden.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -1957,14 +2128,14 @@ paths:
             type: integer
             format: int32
       responses:
-        '400':
-          description: Bestellstatus befindet sich nicht in Bearbeitung (`IN_PROGRESS`)!
+        '404':
+          description: Bestellung nicht gefunden. Artikel nicht gefunden.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bestellstatus befindet sich nicht in Bearbeitung (`IN_PROGRESS`)!
           content:
             application/json:
               schema:
@@ -1975,8 +2146,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Bestellung nicht gefunden. Artikel nicht gefunden.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -2012,14 +2183,14 @@ paths:
               $ref: '#/components/schemas/ItemRequestDTO'
         required: true
       responses:
-        '400':
-          description: Bestellstatus befindet sich nicht in Bearbeitung (`IN_PROGRESS`)!
+        '404':
+          description: Bestellung nicht gefunden. Artikel nicht gefunden.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bestellstatus befindet sich nicht in Bearbeitung (`IN_PROGRESS`)!
           content:
             application/json:
               schema:
@@ -2030,8 +2201,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Bestellung nicht gefunden. Artikel nicht gefunden.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -2057,14 +2228,14 @@ paths:
             type: integer
             format: int64
       responses:
-        '400':
-          description: Bad Request
+        '404':
+          description: Bestellung nicht gefunden.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -2075,8 +2246,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Bestellung nicht gefunden.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -2114,14 +2285,14 @@ paths:
               $ref: '#/components/schemas/ApprovalRequestDTO'
         required: true
       responses:
-        '400':
-          description: Bestellstatus befindet sich nicht auf fertiggestellt (`COMPLETED`)!
+        '404':
+          description: Bestellung nicht gefunden.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bestellstatus befindet sich nicht auf fertiggestellt (`COMPLETED`)!
           content:
             application/json:
               schema:
@@ -2132,8 +2303,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Bestellung nicht gefunden.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -2169,14 +2340,14 @@ paths:
               $ref: '#/components/schemas/UpdateCostCenterDTO'
         required: true
       responses:
-        '400':
-          description: Bad Request
+        '404':
+          description: Kostenstelle nicht gefunden.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -2187,20 +2358,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Kostenstelle nicht gefunden.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Interner Serverfehler.
+        '200':
+          description: Kostenstelle erfolgreich aktualisiert.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/CostCenterResponseDTO'
-        '200':
-          description: Kostenstelle erfolgreich aktualisiert.
+        '500':
+          description: Interner Serverfehler.
           content:
             application/json:
               schema:
@@ -2212,14 +2383,14 @@ paths:
       description: Der `value` einer VAT ist zugleich dessen ID.
       operationId: getAllVats
       responses:
-        '400':
-          description: Bad Request
+        '404':
+          description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -2230,8 +2401,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Not Found
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -2251,14 +2422,14 @@ paths:
       description: Gibt alle Benutzer zurück.
       operationId: getAllUsers
       responses:
-        '400':
-          description: Bad Request
+        '404':
+          description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -2269,8 +2440,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Not Found
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -2298,14 +2469,14 @@ paths:
             type: integer
             format: int64
       responses:
-        '400':
-          description: Bad Request
+        '404':
+          description: Benutzer nicht gefunden.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -2316,8 +2487,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Benutzer nicht gefunden.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -2335,14 +2506,14 @@ paths:
       description: Gibt den aktuell authentifizierten Benutzer zurück.
       operationId: getCurrentUser
       responses:
-        '400':
-          description: Bad Request
+        '404':
+          description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -2353,20 +2524,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Not Found
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Interner Serverfehler.
+        '200':
+          description: Erfolgreiche Abfrage des Benutzers
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/UserResponseDTO'
-        '200':
-          description: Erfolgreiche Abfrage des Benutzers
+        '500':
+          description: Interner Serverfehler.
           content:
             application/json:
               schema:
@@ -2386,14 +2557,14 @@ paths:
             type: integer
             format: int32
       responses:
-        '400':
-          description: Bad Request
+        '404':
+          description: Lieferant nicht gefunden. Dieser Lieferant besitzt keine Adresse.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -2404,8 +2575,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Lieferant nicht gefunden. Dieser Lieferant besitzt keine Adresse.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -2423,14 +2594,14 @@ paths:
       description: Gibt eine Liste aller Lieferantenadressen zurück.
       operationId: getAddresses_1
       responses:
-        '400':
-          description: Bad Request
+        '404':
+          description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -2441,8 +2612,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Not Found
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -2471,14 +2642,14 @@ paths:
             type: integer
             format: int64
       responses:
-        '400':
-          description: Bad Request
+        '404':
+          description: Person nicht gefunden. Diese Person besitzt keine Adresse.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -2489,8 +2660,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Person nicht gefunden. Diese Person besitzt keine Adresse.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -2501,6 +2672,56 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AddressResponseDTO'
+  /api/v2/orders/{orderId}/documents/{documentId}/preview:
+    get:
+      tags:
+        - document-controller
+      operationId: getPreview
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: documentId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '200':
+          description: OK
+          content:
+            image/webp:
+              schema:
+                type: string
+                format: binary
   /api/v2/orders/{order-id}/status/history:
     get:
       tags:
@@ -2518,14 +2739,14 @@ paths:
             type: integer
             format: int64
       responses:
-        '400':
-          description: Bad Request
+        '404':
+          description: Bestellung nicht gefunden.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -2536,8 +2757,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Bestellung nicht gefunden.
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -2566,20 +2787,14 @@ paths:
             type: integer
             format: int64
       responses:
+        '404':
+          description: Bestellung nicht gefunden.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '400':
           description: Bad Request
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Interner Serverfehler.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
           content:
             application/json:
               schema:
@@ -2590,8 +2805,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Bestellung nicht gefunden.
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Interner Serverfehler.
           content:
             application/json:
               schema:
@@ -2611,14 +2832,14 @@ paths:
         \ OrderStatus-Werte zuordnet."
       operationId: getOrderStates
       responses:
-        '400':
-          description: Bad Request
+        '404':
+          description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -2629,8 +2850,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Not Found
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -2642,62 +2863,10 @@ paths:
               schema:
                 type: object
                 additionalProperties:
-                  uniqueItems: true
                   type: array
                   items:
                     $ref: '#/components/schemas/OrderStatus'
-  /api/v2/orders/invoice/{invoice-id}/document/preview:
-    get:
-      tags:
-        - order-controller
-      description: Gibt eine Vorschau des PDF-Dokuments als IMG-Datei zur angegebenen
-        Rechnung zurück.
-      operationId: getInvoicePdfPreview
-      parameters:
-        - name: invoice-id
-          in: path
-          description: 'ID der Rechnung, für die die PDF-Vorschau abgerufen wird.'
-          required: true
-          schema:
-            type: string
-      responses:
-        '400':
-          description: Bad Request
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Interner Serverfehler.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Rechnung nicht gefunden.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '200':
-          description: PDF-Vorschau erfolgreich zurückgegeben
-          content:
-            image/png:
-              schema:
-                type: string
-                format: binary
+                  uniqueItems: true
   /api/v2/currencies:
     get:
       tags:
@@ -2705,14 +2874,14 @@ paths:
       description: Gibt alle verfügbaren Währungen zurück.
       operationId: getAllCurrencies
       responses:
-        '400':
-          description: Bad Request
+        '404':
+          description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -2723,8 +2892,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Not Found
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -2751,14 +2920,14 @@ paths:
           schema:
             type: string
       responses:
-        '400':
-          description: Bad Request
+        '404':
+          description: Währung nicht gefunden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
+        '400':
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -2769,20 +2938,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Währung nicht gefunden
+        '401':
+          description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '500':
-          description: Interner Serverfehler
+        '200':
+          description: Währung gefunden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/CurrencyResponseDTO'
-        '200':
-          description: Währung gefunden
+        '500':
+          description: Interner Serverfehler
           content:
             application/json:
               schema:
@@ -2790,13 +2959,7 @@ paths:
 components:
   schemas:
     ErrorResponse:
-      required:
-        - error
-        - message
-        - path
-        - status
-        - timestamp
-      type: object
+      description: Standardisierte Fehlerantwort
       properties:
         timestamp:
           type: string
@@ -2810,23 +2973,23 @@ components:
           type: string
         path:
           type: string
-      description: Standardisierte Fehlerantwort
-    UserPreferencesRequestDTO:
       required:
-        - preference_type
-        - preferences
-      type: object
+        - error
+        - message
+        - path
+        - status
+        - timestamp
+    UserPreferencesRequestDTO:
       properties:
         preference_type:
           type: string
         preferences:
           type: object
-    UserPreferencesResponseDTO:
+          additionalProperties: true
       required:
-        - id
         - preference_type
         - preferences
-      type: object
+    UserPreferencesResponseDTO:
       properties:
         id:
           type: integer
@@ -2835,12 +2998,12 @@ components:
           type: string
         preferences:
           type: object
-          additionalProperties:
-            type: object
-    AddressRequestDTO:
+          additionalProperties: true
       required:
-        - town
-      type: object
+        - id
+        - preference_type
+        - preferences
+    AddressRequestDTO:
       properties:
         building_name:
           type: string
@@ -2851,52 +3014,50 @@ components:
         town:
           type: string
         postal_code:
+          type: string
           maxLength: 20
           minLength: 0
-          type: string
         county:
           type: string
         country:
           type: string
         comment:
           type: string
-    SupplierRequestDTO:
       required:
-        - address
-        - flag_preferred
-        - name
-      type: object
+        - town
+    SupplierRequestDTO:
       properties:
         name:
           type: string
         phone:
+          type: string
           maxLength: 45
           minLength: 0
-          type: string
         fax:
+          type: string
           maxLength: 45
           minLength: 0
-          type: string
         email:
+          type: string
           maxLength: 45
           minLength: 0
-          type: string
         comment:
           type: string
         website:
           type: string
         vat_id:
+          type: string
           maxLength: 20
           minLength: 0
-          type: string
         flag_preferred:
           type: boolean
         address:
           $ref: '#/components/schemas/AddressRequestDTO'
-    AddressResponseDTO:
       required:
-        - id
-      type: object
+        - address
+        - flag_preferred
+        - name
+    AddressResponseDTO:
       properties:
         id:
           type: integer
@@ -2910,19 +3071,18 @@ components:
         town:
           type: string
         postal_code:
+          type: string
           maxLength: 20
           minLength: 0
-          type: string
         county:
           type: string
         country:
           type: string
         comment:
           type: string
-    SupplierResponseDTO:
       required:
         - id
-      type: object
+    SupplierResponseDTO:
       properties:
         id:
           type: integer
@@ -2930,34 +3090,33 @@ components:
         name:
           type: string
         phone:
+          type: string
           maxLength: 45
           minLength: 0
-          type: string
         fax:
+          type: string
           maxLength: 45
           minLength: 0
-          type: string
         email:
+          type: string
           maxLength: 45
           minLength: 0
-          type: string
         comment:
           type: string
         website:
           type: string
         vat_id:
+          type: string
           maxLength: 20
           minLength: 0
-          type: string
         flag_preferred:
           type: boolean
         deactivated_date:
           type: string
           format: date
-    SupplierWithAddressResponseDTO:
       required:
         - id
-      type: object
+    SupplierWithAddressResponseDTO:
       properties:
         id:
           type: integer
@@ -2965,25 +3124,25 @@ components:
         name:
           type: string
         phone:
+          type: string
           maxLength: 45
           minLength: 0
-          type: string
         fax:
+          type: string
           maxLength: 45
           minLength: 0
-          type: string
         email:
+          type: string
           maxLength: 45
           minLength: 0
-          type: string
         comment:
           type: string
         website:
           type: string
         vat_id:
+          type: string
           maxLength: 20
           minLength: 0
-          type: string
         flag_preferred:
           type: boolean
         deactivated_date:
@@ -2991,12 +3150,9 @@ components:
           format: date
         address:
           $ref: '#/components/schemas/AddressResponseDTO'
-    PersonRequestDTO:
       required:
-        - gender
-        - name
-        - surname
-      type: object
+        - id
+    PersonRequestDTO:
       properties:
         name:
           type: string
@@ -3021,13 +3177,11 @@ components:
             - m
             - f
             - d
-    PersonResponseDTO:
       required:
         - gender
-        - id
         - name
         - surname
-      type: object
+    PersonResponseDTO:
       properties:
         id:
           type: integer
@@ -3055,6 +3209,60 @@ components:
             - m
             - f
             - d
+      required:
+        - gender
+        - id
+        - name
+        - surname
+    DocumentResponseDTO:
+      properties:
+        order_id:
+          type: integer
+          format: int64
+        id:
+          type: integer
+          format: int64
+        document_date:
+          type: string
+          format: date
+        comment:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        paperless_id:
+          type: integer
+          format: int64
+        state:
+          type: string
+          enum:
+            - NONE
+            - PROCESSING
+            - COMPLETED
+            - FAILED
+        error_code:
+          type: string
+          enum:
+            - DUPLICATE
+            - DUPLICATE_IN_TRASH
+            - ENCRYPTED
+            - UNSUPPORTED_TYPE
+            - UNREADABLE
+            - TIMEOUT
+            - UPLOAD_INTERRUPTED
+            - UNKNOWN
+        result_message:
+          type: string
+        version:
+          type: integer
+          format: int64
+      required:
+        - comment
+        - created_at
+        - id
+        - order_id
+        - state
+        - version
     OrderStatus:
       type: string
       enum:
@@ -3069,9 +3277,6 @@ components:
         - ARCHIVED
         - DELETED
     CustomerIdRequestDTO:
-      required:
-        - customer_id
-      type: object
       properties:
         customer_id:
           type: string
@@ -3079,11 +3284,9 @@ components:
         comment:
           type: string
           description: Optionaler Kommentar zur Kundenkennung
-    CustomerIdResponseDTO:
       required:
         - customer_id
-        - supplier_id
-      type: object
+    CustomerIdResponseDTO:
       properties:
         supplier_id:
           type: integer
@@ -3094,17 +3297,17 @@ components:
         comment:
           type: string
           description: Optionaler Kommentar zur Kundenkennung
-    OrderRequestDTO:
       required:
-        - content_description
-      type: object
+        - customer_id
+        - supplier_id
+    OrderRequestDTO:
       properties:
         primary_cost_center_id:
           type: string
         booking_year:
+          type: string
           maxLength: 2
           minLength: 2
-          type: string
         legacy_alias:
           type: string
         owner_id:
@@ -3172,20 +3375,15 @@ components:
           format: int32
         content_description:
           type: string
+      required:
+        - content_description
     CurrencyResponseDTO:
-      type: object
       properties:
         code:
           type: string
         name:
           type: string
     OrderResponseDTO:
-      required:
-        - content_description
-        - created_date
-        - id
-        - status
-      type: object
       properties:
         id:
           type: integer
@@ -3193,9 +3391,9 @@ components:
         primary_cost_center_id:
           type: string
         booking_year:
+          type: string
           maxLength: 2
           minLength: 2
-          type: string
         auto_index:
           type: integer
           format: int32
@@ -3274,12 +3472,24 @@ components:
         invoice_address_id:
           type: integer
           format: int32
-    QuotationRequestDTO:
       required:
-        - company_city
-        - company_name
-        - has_quote
-      type: object
+        - content_description
+        - created_date
+        - id
+        - status
+    DocumentRequestDTO:
+      properties:
+        document_date:
+          type: string
+          format: date
+        comment:
+          type: string
+        paperless_id:
+          type: integer
+          format: int64
+      required:
+        - comment
+    QuotationRequestDTO:
       properties:
         company_name:
           type: string
@@ -3287,21 +3497,18 @@ components:
           type: string
         quote_date:
           type: string
-          description: Only required if hasQuote = true
           format: date
-          nullable: true
+          description: Only required if hasQuote = true
         price:
           type: number
           description: Only required if hasQuote = true
-          nullable: true
         has_quote:
           type: boolean
-    QuotationResponseDTO:
       required:
         - company_city
         - company_name
         - has_quote
-      type: object
+    QuotationResponseDTO:
       properties:
         index:
           type: integer
@@ -3310,25 +3517,20 @@ components:
           type: boolean
         quote_date:
           type: string
-          description: Only set if hasQuote = true
           format: date
-          nullable: true
+          description: Only set if hasQuote = true
         price:
           type: number
           description: Only set if hasQuote = true
-          nullable: true
         company_name:
           type: string
         company_city:
           type: string
-    ItemRequestDTO:
       required:
-        - name
-        - price_per_unit
-        - quantity
-        - vat_type
-        - vat_value
-      type: object
+        - company_city
+        - company_name
+        - has_quote
+    ItemRequestDTO:
       properties:
         name:
           type: string
@@ -3351,6 +3553,12 @@ components:
           type: number
         vat_type:
           $ref: '#/components/schemas/VatType'
+      required:
+        - name
+        - price_per_unit
+        - quantity
+        - vat_type
+        - vat_value
     PreferredList:
       type: string
       enum:
@@ -3362,14 +3570,6 @@ components:
         - NETTO
         - BRUTTO
     ItemResponseDTO:
-      required:
-        - item_id
-        - name
-        - price_per_unit
-        - quantity
-        - vat
-        - vat_type
-      type: object
       properties:
         item_id:
           type: integer
@@ -3395,80 +3595,40 @@ components:
           type: string
         vat_type:
           $ref: '#/components/schemas/VatType'
-    VatResponseDTO:
       required:
-        - description
-        - value
-      type: object
+        - item_id
+        - name
+        - price_per_unit
+        - quantity
+        - vat
+        - vat_type
+    VatResponseDTO:
       properties:
         value:
           type: number
         description:
           type: string
-    InvoiceRequestDTO:
       required:
-        - cost_center_id
-        - date
-        - id
-        - order_id
-        - price
-      type: object
-      properties:
-        id:
-          type: string
-          description: ID der Rechnung
-        cost_center_id:
-          type: string
-          description: ID der zugehörigen Kostenstelle
-        order_id:
-          type: integer
-          description: Referenz auf die zugehörige Bestellung
-          format: int64
-        price:
-          type: number
-          description: Rechnungsbetrag
-        date:
-          type: string
-          description: Rechnungsdatum
-          format: date
-        comment:
-          type: string
-          description: Kommentar zur Rechnung
-        paperless_id:
-          type: integer
-          description: Referenz auf ein Dokument im papierlosen System
-          format: int64
-      description: Datenübertragungsobjekt zur Erstellung einer Rechnung
-    InvoiceResponseDTO:
-      required:
-        - id
-      type: object
-      properties:
-        id:
-          type: string
-        cost_center_id:
-          type: string
-        order_id:
-          type: integer
-          format: int64
-        price:
-          type: number
-        date:
-          type: string
-          format: date
-        comment:
-          type: string
-        created_date:
-          type: string
-          format: date-time
-        paperless_id:
-          type: integer
-          format: int64
+        - description
+        - value
     CostCenterRequestDTO:
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        begin_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        comment:
+          type: string
       required:
         - id
         - name
-      type: object
+    CostCenterResponseDTO:
       properties:
         id:
           type: string
@@ -3482,32 +3642,26 @@ components:
           format: date
         comment:
           type: string
-    CostCenterResponseDTO:
       required:
         - id
-      type: object
+    DocumentUpdateDTO:
       properties:
-        id:
-          type: string
-        name:
-          type: string
-        begin_date:
-          type: string
-          format: date
-        end_date:
+        document_date:
           type: string
           format: date
         comment:
           type: string
+        paperless_id:
+          type: integer
+          format: int64
     OrderPatchDTO:
-      type: object
       properties:
         primary_cost_center_id:
           type: string
         booking_year:
+          type: string
           maxLength: 2
           minLength: 2
-          type: string
         legacy_alias:
           type: string
         owner_id:
@@ -3576,43 +3730,33 @@ components:
         content_description:
           type: string
     ApprovalRequestDTO:
-      type: object
       properties:
         flag_edv_permission:
           type: boolean
-          description: Flag indicating if the user has EDV permission
           default: false
+          description: Flag indicating if the user has EDV permission
         flag_furniture_permission:
           type: boolean
-          description: Flag indicating if the user has furniture permission
           default: false
+          description: Flag indicating if the user has furniture permission
         flag_furniture_room:
           type: boolean
-          description: Flag indicating if the user has furniture room permission
           default: false
+          description: Flag indicating if the user has furniture room permission
         flag_investment_room:
           type: boolean
-          description: Flag indicating if the user has investment permission
           default: false
+          description: Flag indicating if the user has investment permission
         flag_investment_structural_measures:
           type: boolean
+          default: false
           description: Flag indicating if the user has investment structural measures
             permission
-          default: false
         flag_media_permission:
           type: boolean
-          description: Flag indicating if the user has media permission
           default: false
+          description: Flag indicating if the user has media permission
     ApprovalResponseDTO:
-      required:
-        - flag_edv_permission
-        - flag_furniture_permission
-        - flag_furniture_room
-        - flag_investment_room
-        - flag_investment_structural_measures
-        - flag_media_permission
-        - order_id
-      type: object
       properties:
         order_id:
           type: integer
@@ -3629,10 +3773,15 @@ components:
           type: boolean
         flag_media_permission:
           type: boolean
-    UpdateCostCenterDTO:
       required:
-        - name
-      type: object
+        - flag_edv_permission
+        - flag_furniture_permission
+        - flag_furniture_room
+        - flag_investment_room
+        - flag_investment_structural_measures
+        - flag_media_permission
+        - order_id
+    UpdateCostCenterDTO:
       properties:
         name:
           type: string
@@ -3644,13 +3793,9 @@ components:
           format: date
         comment:
           type: string
-    UserResponseDTO:
       required:
-        - email
-        - id
         - name
-        - surname
-      type: object
+    UserResponseDTO:
       properties:
         id:
           type: integer
@@ -3661,8 +3806,12 @@ components:
           type: string
         email:
           type: string
+      required:
+        - email
+        - id
+        - name
+        - surname
     PageOrderResponseDTO:
-      type: object
       properties:
         total_elements:
           type: integer
@@ -3680,6 +3829,10 @@ components:
         number:
           type: integer
           format: int32
+        first:
+          type: boolean
+        last:
+          type: boolean
         number_of_elements:
           type: integer
           format: int32
@@ -3687,32 +3840,26 @@ components:
           $ref: '#/components/schemas/SortObject'
         pageable:
           $ref: '#/components/schemas/PageableObject'
-        first:
-          type: boolean
-        last:
-          type: boolean
         empty:
           type: boolean
     PageableObject:
-      type: object
       properties:
         offset:
           type: integer
           format: int64
         sort:
           $ref: '#/components/schemas/SortObject'
-        paged:
-          type: boolean
         page_size:
           type: integer
           format: int32
         page_number:
           type: integer
           format: int32
+        paged:
+          type: boolean
         unpaged:
           type: boolean
     SortObject:
-      type: object
       properties:
         empty:
           type: boolean
@@ -3721,16 +3868,15 @@ components:
         unsorted:
           type: boolean
     OrderStatusHistoryResponseDTO:
-      required:
-        - status
-        - timestamp
-      type: object
       properties:
         status:
           $ref: '#/components/schemas/OrderStatus'
         timestamp:
           type: string
           format: date-time
+      required:
+        - status
+        - timestamp
   securitySchemes:
     Keycloak:
       type: oauth2
