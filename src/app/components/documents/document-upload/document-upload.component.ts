@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import {
   FormControl,
   FormGroup,
@@ -7,41 +7,31 @@ import {
   Validators,
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import {
-  MAT_DIALOG_DATA,
-  MatDialog,
-  MatDialogModule,
-  MatDialogRef,
-} from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatInputModule } from '@angular/material/input';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { debounceTime, finalize, merge, mergeMap, of, startWith, tap } from 'rxjs';
-import { OrderResponseDTO } from '../../../api-services-v2';
+import { catchError, finalize, merge, Observable, of, startWith, switchMap, tap } from 'rxjs';
+import {
+  DocumentControllerService,
+  DocumentRequestDTO,
+  DocumentResponseDTO,
+  OrderResponseDTO,
+} from '../../../api-services-v2';
 import { DOCUMENT_UPLOAD_FORM_CONFIG } from '../../../configs/document-upload-config';
-import { DocumentDTO } from '../../../models/document-invoice';
+import { DocumentUploadTrackerService } from '../../../services/document-upload-tracker.service';
 import { ToastService } from '../../../services/toast.service';
-import { CostCenterWrapperService } from '../../../services/wrapper-services/cost-centers-wrapper.service';
-import { InvoicesWrapperServiceService } from '../../../services/wrapper-services/invoices-wrapper-service.service';
 import { FileInputComponent } from '../../file-input/file-input.component';
 import { FormComponent, FormConfig } from '../../form-component/form-component.component';
-import {
-  LinkableToastMessageComponent,
-  LinkObject,
-} from '../../linkable-toast-message/linkable-toast-message.component';
-import {
-  ProcessingIndicatorComponent,
-  ProcessingIndicatorData,
-} from '../../processing-indicator/processing-indicator.component';
-import { ToastProcessingIndicatorComponent } from '../../toast-processing-indicator/toast-processing-indicator.component';
-import { ToastResponse } from '../../toast/toast.component';
-import { DocumentPreviewComponent } from '../document-preview/document-preview.component';
+import { LinkableToastMessageComponent } from '../../linkable-toast-message/linkable-toast-message.component';
+import { describeHttpError, toIsoDate } from '../document-helpers';
 
 export interface DocumentUploadData {
   order: OrderResponseDTO;
-  onComplete?: (success: boolean) => void;
-  invoiceId?: string;
+  /** Set to upload or replace the file of an existing document. */
+  document?: DocumentResponseDTO;
+  /** Called with every state the backend returned, so the list can update immediately. */
+  onComplete?: (document: DocumentResponseDTO) => void;
 }
 
 @Component({
@@ -50,7 +40,6 @@ export interface DocumentUploadData {
     MatDialogModule,
     MatButtonModule,
     ReactiveFormsModule,
-    MatCheckboxModule,
     FormsModule,
     MatInputModule,
     MatRadioModule,
@@ -60,9 +49,16 @@ export interface DocumentUploadData {
   templateUrl: './document-upload.component.html',
   styleUrl: './document-upload.component.scss',
 })
-export class DocumentUploadComponent implements OnInit {
-  readonly dialogRef = inject(MatDialogRef<DocumentPreviewComponent>);
+export class DocumentUploadComponent {
+  private readonly api = inject(DocumentControllerService);
+  private readonly tracker = inject(DocumentUploadTrackerService);
+  private readonly toasts = inject(ToastService);
+  private readonly snackBar = inject(MatSnackBar);
+  private readonly dialogRef = inject(MatDialogRef<DocumentUploadComponent>);
   readonly data = inject<DocumentUploadData>(MAT_DIALOG_DATA);
+
+  /** What Paperless can consume (PDF, images, plain text). Paperless remains the authority; it rejects the rest. */
+  readonly accept = '.pdf,.png,.jpg,.jpeg,.tif,.tiff,.gif,.webp,.txt';
 
   documentFormConfig: FormConfig = DOCUMENT_UPLOAD_FORM_CONFIG;
   documentFormGroup = new FormGroup({});
@@ -70,247 +66,121 @@ export class DocumentUploadComponent implements OnInit {
   readonly linkExistingDocument = new FormControl<boolean>(false);
   readonly existingDocumentId = new FormControl<number | null>(null, Validators.min(1));
   readonly selectedFile = signal<File | undefined>(undefined);
+  readonly isValid = signal(false);
+  readonly busy = signal(false);
 
-  processingIndicator: MatDialogRef<ProcessingIndicatorComponent> | undefined;
-  toastRef: ToastResponse | undefined;
-  isUploadComplete = signal(false);
-
-  /**
-   * Computed property to determine if the form is valid for submission.
-   */
-  isValid = signal(false);
-
-  constructor(
-    private readonly costCentersService: CostCenterWrapperService,
-    private readonly invoicesService: InvoicesWrapperServiceService,
-    private readonly snackBar: MatSnackBar,
-    private readonly dialog: MatDialog,
-    private readonly toastService: ToastService
-  ) {
-    const subscriptions = [
+  constructor() {
+    merge(
       this.documentFormGroup.valueChanges,
       this.linkExistingDocument.valueChanges,
-      this.existingDocumentId.valueChanges,
-    ];
-
-    merge(...subscriptions)
+      this.existingDocumentId.valueChanges
+    )
       .pipe(startWith([]))
-      .subscribe(() => {
-        this.updateValidity();
-      });
+      .subscribe(() => this.updateValidity());
   }
 
-  /**
-   * Initializes the component by loading cost centers for the form.
-   */
-  ngOnInit(): void {
-    this.costCentersService.getAllCostCenters().subscribe(costCenters => {
-      const costCenterField = this.documentFormConfig.fields.find(
-        field => field.name === 'costCenterId'
-      );
-      if (costCenterField) {
-        costCenterField.options = costCenters.map(center => ({
-          label: center.name ?? `Kostenstelle ${center.id}`,
-          value: center.id ?? '',
-        }));
-      }
-    });
-  }
-
-  /**
-   * Updates the validity state of the form based on current inputs.
-   */
   updateValidity(): void {
-    const formValid = this.documentFormGroup.valid;
-    const linkExisting = this.linkExistingDocument.value;
-    const existingIdValid = this.existingDocumentId.value
-      ? this.existingDocumentId.value > 0
-      : false;
-    const fileSelected = this.selectedFile() !== undefined;
-
-    if (this.data.invoiceId) {
-      this.isValid.set(fileSelected);
-    } else {
-      this.isValid.set(formValid && (linkExisting ? existingIdValid : fileSelected));
+    if (this.data.document) {
+      this.isValid.set(this.selectedFile() !== undefined);
+      return;
     }
+    const existingIdValid = (this.existingDocumentId.value ?? 0) > 0;
+    const sourceValid = this.linkExistingDocument.value
+      ? existingIdValid
+      : this.selectedFile() !== undefined;
+    this.isValid.set(this.documentFormGroup.valid && sourceValid);
   }
 
-  /**
-   * Handles the file input change event to store the selected file.
-   * @param file The file input change event.
-   */
   onFileSelected(file: File | undefined): void {
-    this.selectedFile.set(file ?? undefined);
+    this.selectedFile.set(file);
     this.updateValidity();
   }
 
-  /**
-   * Handles the upload button click event to create the document and upload the file if necessary.
-   */
   onUpload(): void {
-    if (this.documentFormGroup.valid) {
-      const data: ProcessingIndicatorData = { isClosable: this.isUploadComplete };
-      this.processingIndicator = this.dialog.open(ProcessingIndicatorComponent, { data });
-
-      this.handleUpload();
-    } else {
+    if (!this.isValid()) {
       this.snackBar.open('Bitte fülle alle erforderlichen Felder aus.', 'Schließen', {
         duration: 3000,
       });
+      return;
     }
+    const file = this.selectedFile();
+    const request$ = this.data.document
+      ? this.sendFile(this.data.document, file!)
+      : this.createDocument(this.linkExistingDocument.value ? undefined : file);
+
+    this.busy.set(true);
+    request$.pipe(finalize(() => this.busy.set(false))).subscribe({
+      next: () => this.dialogRef.close(true),
+      error: err =>
+        this.notify(
+          'error',
+          `Fehler beim Hochladen von ${this.getDocumentInfo()} für Bestellung {LINK}\n${describeHttpError(err, 'Bitte versuchen Sie es erneut.')}`
+        ),
+    });
   }
 
-  /**
-   * Constructs a DocumentDTO from the form values.
-   * @returns The constructed DocumentDTO.
-   */
-  getDocumentDTO(): DocumentDTO {
-    const formValues: any = this.documentFormGroup.value;
-
-    let paperlessId: number | undefined;
-    if (this.linkExistingDocument.value) {
-      const raw = this.existingDocumentId.value;
-      if (raw) {
-        const parsed = typeof raw === 'number' ? raw : Number.parseInt(String(raw), 10);
-        paperlessId =
-          Number.isNaN(parsed) || !Number.isInteger(parsed) || parsed < 1 ? undefined : parsed;
-      } else {
-        paperlessId = undefined;
-      }
-    }
-
-    return {
-      date: new Date(),
-      comment: formValues.comment,
-      paperless_id: paperlessId,
-    };
-  }
-
-  /**
-   * Handles the upload process, either linking an existing document or creating a new one.
-   */
-  handleUpload(): void {
-    let uploadObservable;
-
-    if (this.data.invoiceId) {
-      this.setupUploadCompletionHandler(true);
-      uploadObservable = this.invoicesService.uploadInvoiceFile(
-        this.data.invoiceId,
-        this.selectedFile()!
-      );
-    } else {
-      uploadObservable = this.createDocument(this.getDocumentDTO());
-    }
-
-    uploadObservable
-      .pipe(
-        finalize(() => {
-          this.toastRef?.cancel(true);
-          this.processingIndicator
-            ?.afterClosed()
-            .pipe(
-              debounceTime(50) // Loading indicator toast is created after closing the dialog, ensures it exists
-            )
-            .subscribe(() => this.toastRef?.cancel(true));
-          this.processingIndicator?.close();
-        })
-      )
-      .subscribe({
-        next: () => {
-          this.toastService.addToast({
-            message: LinkableToastMessageComponent,
-            inputs: {
-              message: `Das Dokument ${this.getDocumentInfo()} für Bestellung {LINK} wurde erfolgreich verarbeitet und hochgeladen.`,
-              links: [this.getLinkObjectToOrder()],
-            },
-            type: 'success',
-            duration: 5000,
-          });
-          this.data.onComplete?.(true);
-          this.dialogRef.close(true);
-        },
-        error: () => {
-          this.toastService.addToast({
-            message: LinkableToastMessageComponent,
-            inputs: {
-              message: `Fehler beim Verarbeiten des Dokuments ${this.getDocumentInfo()} für Bestellung {LINK}\nSiehe Paperless für weitere Details.`,
-              links: [this.getLinkObjectToOrder()],
-            },
-            type: 'error',
-          });
-          this.data.onComplete?.(false);
-        },
-      });
-  }
-
-  /**
-   * Creates a document for the current order and uploads the associated file.
-   * @param document The document data to create.
-   * @returns An observable of the created invoice response.
-   */
-  createDocument(document: DocumentDTO) {
-    return this.invoicesService.createDocumentForOrder(this.data.order.id!, document).pipe(
-      tap({
-        next: createdDocument =>
-          this.setupUploadCompletionHandler(createdDocument.paperless_id == undefined),
-        error: () => {
-          this.toastService.addToast({
-            message: LinkableToastMessageComponent,
-            inputs: {
-              message: `Fehler beim Erstellen des Dokuments für Bestellung {LINK}\nBitte versuchen Sie es erneut.`,
-              links: [this.getLinkObjectToOrder()],
-            },
-            type: 'error',
-          });
-          this.data.onComplete?.(false);
-          this.processingIndicator?.close();
-        },
-      }),
-      mergeMap(createdInvoice => {
-        if (createdInvoice.paperless_id) {
-          return of(createdInvoice);
+  /** Metadata first, so a failing upload never loses what the user typed: the document stays and can be retried. */
+  private createDocument(file: File | undefined): Observable<DocumentResponseDTO> {
+    return this.api.createDocument(this.data.order.id!, this.buildRequest()).pipe(
+      tap(created => this.data.onComplete?.(created)),
+      switchMap(created => {
+        if (!file) {
+          this.notify(
+            'success',
+            `Das Dokument (Paperless-ID ${created.paperless_id}) wurde mit Bestellung {LINK} verknüpft.`,
+            5000
+          );
+          return of(created);
         }
-        return this.invoicesService.uploadInvoiceFile(createdInvoice.id!, this.selectedFile()!);
+        return this.sendFile(created, file).pipe(
+          catchError(err => {
+            this.notify(
+              'error',
+              `Das Dokument wurde für Bestellung {LINK} angelegt, die Datei konnte aber nicht hochgeladen werden:\n` +
+                `${describeHttpError(err, 'Unbekannter Fehler.')}\nSie können den Upload in der Dokumentliste wiederholen.`
+            );
+            return of(created);
+          })
+        );
       })
     );
   }
 
-  /**
-   * Sets up the handler for upload completion, showing a processing indicator toast.
-   */
-  setupUploadCompletionHandler(showProcessingToast?: boolean): void {
-    this.isUploadComplete.set(true);
-    this.processingIndicator?.afterClosed().subscribe(() => {
-      if (showProcessingToast) {
-        this.toastRef = this.toastService.addToast({
-          message: ToastProcessingIndicatorComponent,
-          isPersistent: true,
-          type: 'info',
-          inputs: { documentName: this.selectedFile()?.name, orderId: this.data.order.id },
-        });
-      }
-      this.dialogRef.close(true);
-    });
+  private sendFile(document: DocumentResponseDTO, file: File): Observable<DocumentResponseDTO> {
+    return this.api.uploadFile(document.order_id, document.id, file).pipe(
+      tap(updated => {
+        this.data.onComplete?.(updated);
+        this.tracker.track(updated, file.name);
+      })
+    );
   }
 
-  /**
-   * Retrieves information about the document being uploaded.
-   * @returns A string describing the document.
-   */
+  private buildRequest(): DocumentRequestDTO {
+    const form = this.documentFormGroup.value as { comment?: string; date?: unknown };
+    return {
+      comment: form.comment ?? '',
+      document_date: toIsoDate(form.date),
+      paperless_id: this.linkExistingDocument.value
+        ? (this.existingDocumentId.value ?? undefined)
+        : undefined,
+    };
+  }
+
   getDocumentInfo(): string {
-    return this.linkExistingDocument.value
+    return this.linkExistingDocument.value && !this.data.document
       ? `Paperless-ID ${this.existingDocumentId.value}`
       : (this.selectedFile()?.name ?? 'Unbekannte Datei');
   }
 
-  /**
-   * Generates a link to the order associated with the document.
-   * @returns The URL string to the order.
-   */
-  getLinkObjectToOrder(): LinkObject {
-    return {
-      text: String(this.data.order.id),
-      url: `/orders/${this.data.order.id}`,
-    };
+  private notify(type: 'success' | 'error', message: string, duration?: number): void {
+    this.toasts.addToast({
+      message: LinkableToastMessageComponent,
+      inputs: {
+        message,
+        links: [{ text: String(this.data.order.id), url: `/orders/${this.data.order.id}` }],
+      },
+      type,
+      duration,
+    });
   }
 }

@@ -1,5 +1,4 @@
 import { ClipboardModule } from '@angular/cdk/clipboard';
-
 import {
   Component,
   computed,
@@ -9,59 +8,33 @@ import {
   signal,
   WritableSignal,
 } from '@angular/core';
-
 import { MatButtonAppearance, MatButtonModule } from '@angular/material/button';
 
 import { MatDividerModule } from '@angular/material/divider';
-
 import { MatExpansionModule } from '@angular/material/expansion';
-
 import { MatIconModule } from '@angular/material/icon';
-
 import { MatSnackBar } from '@angular/material/snack-bar';
-
 import { MatTabsModule } from '@angular/material/tabs';
-
 import { MatTooltipModule } from '@angular/material/tooltip';
-
 import { Router, RouterModule } from '@angular/router';
-
 import { ZodError } from 'zod';
-
 import { environment } from '../../../../environments/environment';
-
 import { OrderResponseDTO, OrderStatus, UserResponseDTO } from '../../../api-services-v2';
-
 import { setupDialog } from '../../../components/dialog/dialog.component';
-
 import { OrderDocumentsComponent } from '../../../components/documents/order-documents/order-documents.component';
-
 import { ApprovalsComponent } from '../../../components/order-display/approvals/approvals.component';
-
 import { OrderAddressesComponent } from '../../../components/order-display/order-addresses/order-addresses.component';
-
 import { OrderArticleListComponent } from '../../../components/order-display/order-article-list/order-article-list.component';
-
 import { OrderMainInformationComponent } from '../../../components/order-display/order-main-information/order-main-information.component';
-
 import { OrderMainQuoteComponent } from '../../../components/order-display/order-main-quote/order-main-quote.component';
-
 import { OrderPersonsComponent } from '../../../components/order-display/order-persons/order-persons.component';
-
 import { QuotationsListComponent } from '../../../components/order-display/quotations-list/quotations-list.component';
-
 import { StateHistoryComponent } from '../../../components/order-display/state-history/state-history.component';
-
 import { Step } from '../../../components/progress-bar/progress-bar.component';
-
 import { StateDisplayComponent } from '../../../components/state-display/state-display.component';
-
 import { ToastInvalidOrderComponent } from '../../../components/toast-invalid-order/toast-invalid-order.component';
-
 import { ToastRequest } from '../../../components/toast/toast.component';
-
 import { ORDER_FIELD_NAMES } from '../../../display-name-mappings/order-names';
-
 import {
   STATE_CHANGE_BUTTON_DISPLAY_ORDER,
   STATE_CHANGE_FROM_TO_DESCRIPTIONS,
@@ -72,30 +45,20 @@ import {
   STATE_DISPLAY_NAMES,
   STATE_ICONS,
 } from '../../../display-name-mappings/status-names';
-
 import { AllowedStateTransitions } from '../../../models/allowed-states-transitions';
-
 import { DisplayableOrder } from '../../../models/displayable-order';
-
 import { AuthenticationService } from '../../../services/authentication.service';
-
 import { OrderStateValidityService } from '../../../services/order-state-validity.service';
-
 import { OrderSubresourceResolverService } from '../../../services/order-subresource-resolver.service';
-
 import { ToastService } from '../../../services/toast.service';
-
 import { OrdersWrapperService } from '../../../services/wrapper-services/orders/orders-wrapper.service';
-
 import { StateWrapperService } from '../../../services/wrapper-services/state-wrapper.service';
-
 import { UsersWrapperService } from '../../../services/wrapper-services/users-wrapper.service';
 
 import { MatDialog } from '@angular/material/dialog';
 import { Title } from '@angular/platform-browser';
 import { finalize, from } from 'rxjs';
 import { CommentEditorComponent } from '../../../components/comment-editor/comment-editor.component';
-import { LegacyInvoiceDisplayComponent } from '../../../components/order-display/legacy-invoice-display/legacy-invoice-display.component';
 import { ToastProcessingIndicatorComponent } from '../../../components/toast-processing-indicator/toast-processing-indicator.component';
 import { MailTrackingService } from '../../../services/mail-tracking.service';
 import { UtilsService } from '../../../services/utils.service';
@@ -115,25 +78,17 @@ type SectionId =
 
 interface Section {
   id: SectionId;
-
   title: string;
-
   isFullWidth: boolean;
-
   editTabId?: (typeof ORDER_EDIT_TABS)[number];
 }
 
 interface StateChangeButtons {
   label: string;
-
   icon: string;
-
   tooltip: string;
-
   state: OrderStatus;
-
   color?: string;
-
   style?: MatButtonAppearance;
 }
 
@@ -159,7 +114,6 @@ interface StateChangeButtons {
     OrderMainQuoteComponent,
     OrderArticleListComponent,
     OrderAddressesComponent,
-    LegacyInvoiceDisplayComponent,
     CommentEditorComponent,
   ],
 

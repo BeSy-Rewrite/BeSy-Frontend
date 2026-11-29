@@ -39,6 +39,8 @@ export type TableActionButton<T = any> = (Action<T> | LinkAction<T>) & {
   disabled?: boolean | Signal<boolean>;
   /** Optional condition to determine if the button should be shown for a given row. */
   showCondition?: (row: T) => boolean;
+  /** When true, the action is shown in the row's "more options" menu instead of as a button. */
+  inMenu?: boolean;
 };
 
 interface Action<T = any> {

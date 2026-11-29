@@ -13,6 +13,8 @@ import {
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
+import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
@@ -53,7 +55,9 @@ import { TableActionButton, TableColumn } from '../../models/generic-table';
     MatPaginatorModule,
     MatDividerModule,
     MatTooltipModule,
-    RouterModule
+    RouterModule,
+    MatIconModule,
+    MatMenuModule,
   ],
   templateUrl: './generic-table.component.html',
   styleUrl: './generic-table.component.scss',
@@ -124,6 +128,17 @@ export class GenericTableComponent<T> implements OnInit, OnChanges, AfterViewIni
   paginator = viewChild.required(MatPaginator);
 
   showFooter = computed(() => this.internalColumns().some(col => col.footerContent !== undefined));
+
+  /** Actions shown directly as buttons. */
+  directActions = computed(() => this.actions().filter(a => !a.inMenu));
+
+  /** Actions shown in the overflow menu. */
+  menuActions = computed(() => this.actions().filter(a => a.inMenu));
+
+  /** Menu entries that apply to this row (respects `showCondition`). */
+  visibleMenuActions(row: T): TableActionButton<T>[] {
+    return this.menuActions().filter(a => !a.showCondition || a.showCondition(row));
+  }
 
   /**
    * Lifecycle hook that is called after the component has been initialized.
