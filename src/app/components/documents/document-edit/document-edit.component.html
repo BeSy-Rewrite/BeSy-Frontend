@@ -1,0 +1,28 @@
+<h2 mat-dialog-title>Dokument bearbeiten</h2>
+<mat-dialog-content>
+  <form [formGroup]="form" class="flex flex-col gap-2 pt-2">
+    <mat-form-field class="w-full">
+      <mat-label>Beschreibung</mat-label>
+      <textarea matInput rows="3" formControlName="comment"></textarea>
+    </mat-form-field>
+    <mat-form-field class="w-full">
+      <mat-label>Dokumentdatum</mat-label>
+      <input matInput type="date" formControlName="document_date" />
+    </mat-form-field>
+    @if (data.document.state !== 'PROCESSING') {
+      <mat-form-field class="w-full">
+        <mat-label>Paperless-ID verknüpfen</mat-label>
+        <input matInput type="number" min="1" formControlName="paperless_id" />
+        <mat-hint
+          >Ersetzt die bisherige Verknüpfung durch ein vorhandenes Paperless-Dokument.</mat-hint
+        >
+      </mat-form-field>
+    }
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-stroked-button mat-dialog-close>Abbrechen</button>
+  <button mat-flat-button color="primary" (click)="save()" [disabled]="form.invalid || busy()">
+    Speichern
+  </button>
+</mat-dialog-actions>
