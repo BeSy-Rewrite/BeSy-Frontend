@@ -16,7 +16,7 @@
                   mat-stroked-button
                   color="primary"
                   [attr.aria-label]="'Perform action on ' + element[column.id]"
-                  (click)="column.action(element)"
+                  (click)="$event.stopPropagation(); column.action(element)"
                 >
                   {{ element[column.id] }}
                 </button>
@@ -45,7 +45,7 @@
                         class="mr-4"
                         mat-button
                         [color]="button.color ?? 'default'"
-                        (click)="handleAction(button, element)"
+                        (click)="$event.stopPropagation(); handleAction(button, element)"
                         [matButton]="button.buttonType ?? ''"
                         [disabled]="isButtonDisabled(button)"
                       >
@@ -82,7 +82,7 @@
                         <button
                           mat-menu-item
                           [class.text-red-700!]="item.color === 'warn'"
-                          (click)="handleAction(item, element)"
+                          (click)="$event.stopPropagation(); handleAction(item, element)"
                           [disabled]="isButtonDisabled(item)"
                         >
                           {{ item.label }}
