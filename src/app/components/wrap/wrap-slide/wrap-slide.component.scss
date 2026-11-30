@@ -1,0 +1,445 @@
+@use '../wrap-theme' as wrap;
+
+:host {
+  --unit: 1;
+  display: block;
+  font-family: wrap.$font;
+  color: wrap.$ink;
+}
+
+:host(.animated) {
+  --unit: 1.5;
+  display: flex;
+  flex-direction: column;
+}
+
+.slip {
+  @include wrap.perforated;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: calc(0.6rem * var(--unit));
+  min-height: 0;
+  padding: calc(2rem * var(--unit)) calc(1.75rem * var(--unit));
+  background: #fff;
+}
+
+// what does not fit on the screen scrolls inside the slip, the rest keeps its size
+.slip > * {
+  flex-shrink: 0;
+}
+
+.slip > .rest,
+.slip > .matrix,
+.slip > dl {
+  flex-shrink: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+header {
+  display: flex;
+  flex-direction: column;
+  gap: calc(0.6rem * var(--unit));
+}
+
+h3 {
+  margin: 0;
+  font-size: calc(1.05rem * var(--unit));
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.value {
+  margin: 0;
+  font-size: calc(2.5rem * var(--unit));
+  font-weight: 700;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+
+  &.long {
+    font-size: calc(1.6rem * var(--unit));
+  }
+}
+
+.line {
+  margin: 0;
+  font-size: calc(1rem * var(--unit));
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+
+  a {
+    color: wrap.$navy;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.compare {
+  margin: 0;
+  font-size: calc(0.85rem * var(--unit));
+  color: wrap.$quiet;
+}
+
+// the own place must be visible at a glance, texts wrap in front of it
+.my-place {
+  position: absolute;
+  top: calc(1.4rem * var(--unit));
+  right: calc(1.2rem * var(--unit));
+  display: grid;
+  place-content: center;
+  width: calc(5.5rem * var(--unit));
+  aspect-ratio: 1;
+  margin: 0;
+  border: calc(4px * var(--unit)) solid wrap.$red;
+  border-radius: 50%;
+  color: wrap.$red;
+  line-height: 1;
+  text-align: center;
+  rotate: 8deg;
+
+  span {
+    font-size: calc(0.85rem * var(--unit));
+  }
+
+  strong {
+    font-size: calc(2.6rem * var(--unit));
+  }
+
+  &.wide strong {
+    font-size: calc(1.8rem * var(--unit));
+  }
+}
+
+.has-place header {
+  min-height: calc(5.2rem * var(--unit));
+  padding-right: calc(5.8rem * var(--unit));
+}
+
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.podium li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: calc(0.9rem * var(--unit));
+  align-items: center;
+  padding: calc(0.45rem * var(--unit)) 0;
+}
+
+.podium .place {
+  grid-row: span 2;
+  display: grid;
+  place-content: center;
+  width: calc(3rem * var(--unit));
+  aspect-ratio: 1;
+  border: calc(3px * var(--unit)) solid wrap.$red;
+  border-radius: 50%;
+  color: wrap.$red;
+  font-size: calc(1.6rem * var(--unit));
+  font-weight: 700;
+  line-height: 1;
+  rotate: -7deg;
+}
+
+.podium .name {
+  font-size: calc(1.3rem * var(--unit));
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.podium .amount {
+  font-size: calc(1.05rem * var(--unit));
+  font-weight: 400;
+}
+
+// everyone else stays reachable without pushing the podium off the screen
+.rest {
+  max-height: 16rem;
+  padding-top: calc(0.4rem * var(--unit));
+  border-top: 1px dashed wrap.$muted;
+  overflow-y: auto;
+  font-size: calc(0.85rem * var(--unit));
+
+  li {
+    display: grid;
+    grid-template-columns: calc(1.9em) 1fr auto;
+    gap: 0.4em;
+    padding: 0.12em 0;
+  }
+
+  .name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &:focus-visible {
+    outline: 2px solid wrap.$navy;
+    outline-offset: 2px;
+  }
+}
+
+// the presentation moves on by itself, so nobody should have to scroll
+:host(.animated.ranked) {
+  --unit: 1.25;
+
+  .matrix {
+    max-height: none;
+  }
+
+  .rest {
+    max-height: none;
+    font-size: calc(0.74rem * var(--unit));
+    columns: 2;
+    column-gap: 2.5rem;
+  }
+
+  .rest.single {
+    columns: 1;
+  }
+
+  .rest li {
+    break-inside: avoid;
+  }
+}
+
+.me .name,
+.me .amount {
+  color: wrap.$red;
+  font-weight: 700;
+}
+
+.bars {
+  display: flex;
+  gap: 4%;
+  height: calc(8rem * var(--unit));
+  margin-top: calc(0.5rem * var(--unit));
+
+  &.dense {
+    gap: 1%;
+  }
+}
+
+.bar {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  text-align: center;
+  font-size: calc(0.8rem * var(--unit));
+}
+
+// a label may be wider than its bar, and bars without a label still need its height
+.bar span {
+  display: flex;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.label {
+  height: 1.4em;
+}
+
+.number {
+  height: 1.3em;
+  color: wrap.$quiet;
+
+  .dense & {
+    font-size: 0.75em;
+  }
+}
+
+.column {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.fill {
+  height: calc((100% - 1.3em) * var(--share));
+  min-height: 2px;
+  background: wrap.$muted;
+  transform-origin: bottom;
+}
+
+.highlight .fill {
+  background: wrap.$red;
+}
+
+.matrix {
+  max-height: 24rem;
+  overflow: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 2px;
+  table-layout: fixed;
+  font-size: calc(0.8rem * var(--unit));
+  line-height: 1.2;
+
+  &.dense {
+    border-spacing: 1px;
+    font-size: calc(0.62rem * var(--unit));
+  }
+}
+
+th {
+  padding: 0;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+
+  &:first-child {
+    width: 34%;
+    padding-right: 0.4em;
+    text-align: left;
+  }
+
+  .dense &:first-child {
+    width: 2.2em;
+  }
+}
+
+.upright span {
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  white-space: nowrap;
+}
+
+tbody td {
+  height: 2.1em;
+  padding: 0;
+  background: color-mix(in srgb, wrap.$red calc(var(--share) * 100%), #f3f4f6);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+
+  &.strong {
+    color: #fff;
+  }
+}
+
+tr.me th {
+  color: wrap.$red;
+  font-weight: 700;
+}
+
+dl {
+  margin: 0;
+  font-size: calc(1rem * var(--unit));
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: calc(0.4rem * var(--unit)) 0;
+    border-bottom: 1px dashed wrap.$muted;
+  }
+
+  dt {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  dd {
+    margin: 0;
+    flex-shrink: 0;
+    max-width: 60%;
+    font-weight: 700;
+    text-align: right;
+  }
+}
+
+@media (min-width: 900px) and (min-height: 850px) {
+  :host(.animated) {
+    --unit: 1.9;
+  }
+
+  :host(.animated.ranked) {
+    --unit: 1.35;
+  }
+}
+
+@media (max-width: 480px) {
+  :host(.animated) {
+    --unit: 1.15;
+  }
+
+  :host(.animated.ranked) {
+    --unit: 0.95;
+
+    .rest {
+      max-height: 14rem;
+      columns: 1;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :host(.animated) {
+    .slip {
+      animation: print 0.8s steps(16) both;
+    }
+
+    .my-place {
+      animation: stamp 0.25s 1.9s ease-in both;
+    }
+
+    .number {
+      animation: appear 0.2s linear both;
+    }
+
+    .fill {
+      animation: grow 0.4s ease-out both;
+    }
+
+    dl div {
+      animation: appear 0.3s linear both;
+    }
+
+    .podium li {
+      animation: stamp 0.25s ease-in both;
+    }
+  }
+}
+
+// the slip leaves the printer line by line
+@keyframes print {
+  from {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 40%;
+  }
+
+  to {
+    clip-path: inset(0);
+    translate: 0 0;
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    scale: 1.6;
+  }
+}

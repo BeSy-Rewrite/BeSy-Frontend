@@ -1,0 +1,40 @@
+// Literal values on purpose: Tailwind drops theme variables that no utility class uses,
+// which would silently turn text and surfaces transparent or white.
+$ink: #0d1d38;
+$navy: #193058;
+$red: #b6163d;
+$red-dark: #a11235;
+$sky: #00aadc;
+$sand: #d5d5d5;
+$muted: #b2bbca;
+$quiet: #485c7d;
+$font: Bahnschrift, 'DIN Alternate', 'Roboto Condensed', 'Arial Narrow', sans-serif;
+
+/// Colors of an element with one of the slide tones as class.
+@mixin tone {
+  --surface: #{$navy};
+  --on-surface: #fff;
+  background: var(--surface);
+  color: var(--on-surface);
+
+  &.red {
+    --surface: #{$red};
+  }
+
+  &.sky {
+    --surface: #{$sky};
+    --on-surface: #{$ink};
+  }
+
+  &.sand {
+    --surface: #{$sand};
+    --on-surface: #{$ink};
+  }
+}
+
+/// Perforated upper and lower edge, like the tear-off line of an order slip.
+@mixin perforated {
+  mask:
+    radial-gradient(circle at 10px 0, #0000 5px, #000 5.5px) top / 20px 51% repeat-x,
+    radial-gradient(circle at 10px 100%, #0000 5px, #000 5.5px) bottom / 20px 51% repeat-x;
+}

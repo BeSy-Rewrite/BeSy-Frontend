@@ -1,0 +1,79 @@
+<div
+  class="story"
+  [class]="slide().tone"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-label]="'Rückblick ' + year()"
+  cdkTrapFocus
+  cdkTrapFocusAutoCapture
+>
+  <!-- a click must not take the focus, or the space key would jump back instead of pausing -->
+  <div class="progress" role="group" aria-label="Folien" (mousedown)="$event.preventDefault()">
+    @for (s of slides(); track s.id) {
+      <button
+        type="button"
+        [attr.aria-label]="'Folie ' + ($index + 1) + ': ' + s.title"
+        [attr.aria-current]="$index === index() ? 'step' : null"
+        [tabindex]="$index === index() ? 0 : -1"
+        (click)="jump($index)"
+      >
+        <span>
+          <i [style.width.%]="$index < index() ? 100 : $index === index() ? progress() : 0"></i>
+        </span>
+      </button>
+    }
+  </div>
+
+  <div class="controls">
+    <button
+      type="button"
+      cdkFocusInitial
+      data-wrap-music
+      [attr.aria-label]="music.audible() ? 'Musik ausschalten' : 'Musik einschalten'"
+      (click)="music.toggle()"
+    >
+      <mat-icon>{{ music.audible() ? 'music_note' : 'music_off' }}</mat-icon>
+    </button>
+    <button
+      type="button"
+      [attr.aria-label]="paused() ? 'Fortsetzen' : 'Pause'"
+      (click)="togglePause()"
+    >
+      <mat-icon>{{ paused() ? 'play_arrow' : 'pause' }}</mat-icon>
+    </button>
+    <button type="button" aria-label="Präsentation schließen" (click)="closed.emit()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="stage" aria-live="polite">
+    @for (s of [slide()]; track s.id) {
+      <app-wrap-slide [slide]="s" [animated]="true" />
+    }
+  </div>
+
+  <p class="message" role="status">{{ message() }}</p>
+
+  <div class="footer">
+    <button type="button" aria-label="Vorherige Folie" [disabled]="index() === 0" (click)="go(-1)">
+      <mat-icon>chevron_left</mat-icon>
+    </button>
+    @if (index() === 0) {
+      <button type="button" class="wide" data-wrap-music (click)="music.toggle()">
+        {{ music.audible() ? 'Ohne Musik' : 'Mit Musik ansehen' }}
+      </button>
+    }
+    @if (slide().shareable) {
+      <button type="button" class="wide" aria-label="Als Bild teilen" (click)="share()">
+        <mat-icon>share</mat-icon>
+        Teilen
+      </button>
+    }
+    @if (isLast()) {
+      <button type="button" class="wide" (click)="closed.emit()">Zur Übersicht</button>
+    }
+    <button type="button" aria-label="Nächste Folie" [disabled]="isLast()" (click)="go(1)">
+      <mat-icon>chevron_right</mat-icon>
+    </button>
+  </div>
+</div>

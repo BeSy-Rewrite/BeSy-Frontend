@@ -1,16 +1,146 @@
-.fixed {
+@use '../wrap/wrap-theme' as wrap;
+
+.overlay {
   position: fixed;
+  inset: 0;
+  z-index: 10100; // above the header bar
+  display: grid;
+  align-items: safe center;
+  justify-items: center;
+  padding: 2rem 1.5rem;
+  background: wrap.$navy;
+  font-family: wrap.$font;
+  color: wrap.$ink;
+  overflow: hidden auto;
 }
 
-.inset-x-0 {
-  left: 0;
-  right: 0;
+.stack {
+  position: relative;
+  width: min(100%, 52rem);
 }
 
-.bottom-0 {
-  bottom: 0;
+.sheet {
+  position: absolute;
+  inset: 0;
+
+  &.sky {
+    background: wrap.$sky;
+    rotate: 5deg;
+  }
+
+  &.red {
+    background: wrap.$red;
+    rotate: -3.5deg;
+  }
 }
 
-.z-\[1000\] {
+.slip {
+  @include wrap.perforated;
+
+  position: relative;
+  display: grid;
+  gap: 1.25rem;
+  padding: clamp(2rem, 6vw, 4.5rem);
+  background: #fff;
+  font-size: clamp(1.1rem, 2.2vw, 1.5rem);
+  line-height: 1.35;
+}
+
+p {
+  margin: 0;
+}
+
+h2 {
+  margin: 0;
+  font-size: clamp(2.75rem, 8.5vw, 6rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+button,
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3.25rem;
+  padding: 0 1.5rem;
+  border: 2px solid wrap.$ink;
+  border-radius: 1.625rem;
+  background: #fff;
+  color: wrap.$ink;
+  font: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+
+  &:hover {
+    background: wrap.$sand;
+  }
+
+  &:focus-visible {
+    outline: 3px solid wrap.$sky;
+    outline-offset: 2px;
+  }
+}
+
+.primary,
+.pill {
+  border-color: wrap.$red;
+  background: wrap.$red;
+  color: #fff;
+
+  &:hover {
+    background: wrap.$red-dark;
+  }
+}
+
+.quiet {
+  border-color: transparent;
+}
+
+.pill {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 1.5rem;
   z-index: 1000;
+  min-height: 2.75rem;
+  font-family: wrap.$font;
+  font-size: 1rem;
+  text-decoration: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .slip {
+    animation: print 0.9s steps(18) both;
+  }
+
+  .sheet {
+    animation: drop 0.3s 0.9s ease-out backwards;
+  }
+}
+
+@keyframes print {
+  from {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 30%;
+  }
+
+  to {
+    clip-path: inset(0);
+    translate: 0 0;
+  }
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    rotate: 0deg;
+  }
 }
