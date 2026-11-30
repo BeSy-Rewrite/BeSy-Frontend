@@ -31,7 +31,7 @@ import {
   DocumentEventsService,
   DocumentStreamEvent,
 } from '../../../services/document-events.service';
-import { OrderSubresourceResolverService } from '../../../services/order-subresource-resolver.service';
+import { formatDate } from '../../../utils/formatting';
 import { ConfirmDialogComponent } from '../../confirm-dialog/confirm-dialog.component';
 import { GenericTableComponent } from '../../generic-table/generic-table.component';
 import { DocumentEditComponent } from '../document-edit/document-edit.component';
@@ -60,7 +60,6 @@ export class OrderDocumentsComponent {
 
   private readonly api = inject(DocumentControllerService);
   private readonly events = inject(DocumentEventsService);
-  private readonly resolver = inject(OrderSubresourceResolverService);
   private readonly snackBar = inject(MatSnackBar);
   private readonly dialog = inject(MatDialog);
   private readonly sanitizer = inject(DomSanitizer);
@@ -230,8 +229,8 @@ export class OrderDocumentsComponent {
   private toRow(dto: DocumentResponseDTO): DocumentRow {
     return {
       ...dto,
-      document_date: this.resolver.formatDate(dto.document_date) ?? '',
-      created_at: this.resolver.formatDate(dto.created_at) ?? '',
+      document_date: formatDate(dto.document_date) ?? '',
+      created_at: formatDate(dto.created_at) ?? '',
       status: documentStatusText(dto),
       dto,
       tooltips: {
