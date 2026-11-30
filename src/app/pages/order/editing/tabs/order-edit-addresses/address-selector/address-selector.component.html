@@ -1,0 +1,38 @@
+<div class="flex flex-col gap-4">
+  <h3 class="text-lg font-semibold">{{ title() }}</h3>
+
+  <app-form-component
+    [config]="personConfig()"
+    [formGroup]="personGroup"
+    (valueChanged)="onPersonChanged($event)"
+  />
+
+  @if (isPersonSelected()) {
+    @if (isEditable()) {
+      <mat-button-toggle-group
+        [value]="selection().mode"
+        (change)="modeChange.emit($event.value)"
+        aria-label="Adressoption auswählen"
+        class="w-full flex"
+      >
+        @for (m of modes(); track m.mode) {
+          <mat-button-toggle [value]="m.mode" [disabled]="m.disabled" class="flex-1">
+            {{ m.label }}
+          </mat-button-toggle>
+        }
+      </mat-button-toggle-group>
+    }
+
+    <p class="text-sm text-red-700">{{ infoText() }}</p>
+
+    @if (selection().mode === 'selected') {
+      <app-generic-table
+        [dataSource]="tableDataSource()"
+        [columns]="columns"
+        (rowClicked)="isEditable() && addressPick.emit($event.id)"
+      />
+    }
+
+    <app-form-component [config]="addressConfig" [formGroup]="addressGroup" />
+  }
+</div>

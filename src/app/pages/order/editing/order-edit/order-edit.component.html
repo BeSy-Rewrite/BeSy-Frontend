@@ -84,6 +84,20 @@
                 [formGroup]="tabFormGroups[tab.identifier]"
               />
             }
+            @case (tabIdentifiers.QUOTATIONS) {
+              <app-order-edit-quotations
+                [order]="formattedOrder()"
+                [isEditable]="isTabEditable(tab.identifier)"
+                [formGroup]="tabFormGroups[tab.identifier]"
+              />
+            }
+            @case (tabIdentifiers.ADDRESSES) {
+              <app-order-edit-addresses
+                [order]="formattedOrder()"
+                [isEditable]="isTabEditable(tab.identifier)"
+                [formGroup]="tabFormGroups[tab.identifier]"
+              />
+            }
             @default {
               <p>Content for {{ tab.label }}</p>
               <div>

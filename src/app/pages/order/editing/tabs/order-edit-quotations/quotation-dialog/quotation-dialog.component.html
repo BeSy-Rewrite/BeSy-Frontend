@@ -1,0 +1,17 @@
+<h2 mat-dialog-title>
+  {{ isEditMode() ? 'Vergleichsangebot bearbeiten' : 'Vergleichsangebot hinzufügen' }}
+</h2>
+<mat-dialog-content>
+  <mat-checkbox [(ngModel)]="hasQuote">Angebot vorhanden</mat-checkbox>
+  <app-form-component
+    [config]="quotationFormConfig()"
+    [formGroup]="quotationFormGroup"
+    (valueChanged)="handleFieldChange($event)"
+  />
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-stroked-button color="warn" (click)="cancel()">Abbrechen</button>
+  <button mat-flat-button color="primary" (click)="confirm()">
+    {{ isEditMode() ? 'Speichern' : 'Hinzufügen' }}
+  </button>
+</mat-dialog-actions>

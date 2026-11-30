@@ -1,0 +1,47 @@
+<div class="flex flex-col gap-8">
+  <app-address-selector
+    role="delivery"
+    title="Lieferadresse"
+    personField="delivery_person_id"
+    [personConfig]="deliveryPersonConfig()"
+    [selection]="state.delivery()"
+    [addresses]="state.addresses()"
+    [isEditable]="isEditable()"
+    [formGroup]="formGroup()"
+    (personChange)="state.setPerson('delivery', $event)"
+    (modeChange)="state.setMode('delivery', $event)"
+    (addressPick)="state.pickAddress('delivery', $event)"
+  />
+
+  <div class="flex flex-col">
+    <label for="sameAsRecipient" class="mb-2 font-semibold text-gray-700">
+      Entspricht der Rechnungsempfänger dem Empfänger und die Rechnungsadresse der Lieferadresse?
+    </label>
+    <mat-radio-group
+      id="sameAsRecipient"
+      class="flex gap-4"
+      [value]="state.sameAsRecipient()"
+      [disabled]="!isEditable()"
+      (change)="state.sameAsRecipient.set($event.value)"
+    >
+      <mat-radio-button [value]="true">Ja</mat-radio-button>
+      <mat-radio-button [value]="false">Nein</mat-radio-button>
+    </mat-radio-group>
+  </div>
+
+  @if (!state.sameAsRecipient()) {
+    <app-address-selector
+      role="invoice"
+      title="Rechnungsadresse"
+      personField="invoice_person_id"
+      [personConfig]="invoicePersonConfig()"
+      [selection]="state.invoice()"
+      [addresses]="state.addresses()"
+      [isEditable]="isEditable()"
+      [formGroup]="formGroup()"
+      (personChange)="state.setPerson('invoice', $event)"
+      (modeChange)="state.setMode('invoice', $event)"
+      (addressPick)="state.pickAddress('invoice', $event)"
+    />
+  }
+</div>
