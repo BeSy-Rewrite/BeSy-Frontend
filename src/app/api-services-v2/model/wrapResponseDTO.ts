@@ -9,6 +9,7 @@
  */
 import { WrapUsageDTO } from './wrapUsageDTO';
 import { WrapOpenDTO } from './wrapOpenDTO';
+import { WrapActivityDTO } from './wrapActivityDTO';
 import { WrapPreviousDTO } from './wrapPreviousDTO';
 import { WrapRankingsDTO } from './wrapRankingsDTO';
 import { WrapOwnDTO } from './wrapOwnDTO';
@@ -20,6 +21,7 @@ export interface WrapResponseDTO {
     own: WrapOwnDTO;
     open: WrapOpenDTO;
     usage: WrapUsageDTO;
+    activity: WrapActivityDTO;
     previous: WrapPreviousDTO | null;
     rankings: WrapRankingsDTO | null;
 }

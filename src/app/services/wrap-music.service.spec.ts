@@ -155,4 +155,115 @@ describe('WrapMusicService', () => {
     service.autoplay();
     expect(service.audible()).toBeFalse();
   });
+
+  it('leaves no timer behind when it stops', () => {
+    const start = spyOn(globalThis, 'setInterval').and.callThrough();
+    const clear = spyOn(globalThis, 'clearInterval').and.callThrough();
+    service.autoplay();
+    expect(start).toHaveBeenCalledTimes(1);
+    service.stop();
+    expect(clear).toHaveBeenCalledWith(start.calls.first().returnValue);
+  });
+
+  describe('while time passes', () => {
+    let now: number;
+    let sources: jasmine.Spy[];
+    let close: jasmine.Spy;
+
+    const started = () => sources.reduce((sum, source) => sum + source.calls.count(), 0);
+
+    beforeEach(() => {
+      now = 0;
+      jasmine.clock().install();
+      spyOnProperty(BaseAudioContext.prototype, 'currentTime').and.callFake(() => now);
+      sources = [
+        spyOn(OscillatorNode.prototype, 'start').and.callThrough(),
+        spyOn(AudioBufferSourceNode.prototype, 'start').and.callThrough(),
+      ];
+      close = spyOn(AudioContext.prototype, 'close').and.callThrough();
+    });
+
+    afterEach(() => {
+      service.stop();
+      jasmine.clock().tick(1000);
+      jasmine.clock().uninstall();
+    });
+
+    function pass(seconds: number): void {
+      for (let tick = 0; tick < seconds * 10; tick++) {
+        now += 0.1;
+        jasmine.clock().tick(100);
+      }
+    }
+
+    it('goes on playing', () => {
+      service.autoplay();
+      for (let second = 0; second < 30; second += 5) {
+        const before = started();
+        pass(5);
+        expect(started()).toBeGreaterThan(before);
+      }
+    });
+
+    it('does not catch up after the tab was in the background', () => {
+      service.autoplay();
+      pass(2);
+      const before = started();
+      now += 600;
+      jasmine.clock().tick(100);
+      expect(started()).toBeGreaterThan(before);
+      expect(started() - before).toBeLessThan(60);
+    });
+
+    it('never starts a note in the past', () => {
+      service.autoplay();
+      const late: number[] = [];
+      for (const seconds of [0.1, 0.1, 5, 0.1, 0.1, 60, 0.1, 0.1]) {
+        for (const source of sources) source.calls.reset();
+        now += seconds;
+        jasmine.clock().tick(100);
+        const times = sources.flatMap(source => source.calls.all()).map(({ args }) => args[0]);
+        late.push(...times.filter(time => time < now));
+      }
+      expect(late).toEqual([]);
+    });
+
+    it('waits with the first notes while the browser blocks it', () => {
+      browserAllowsAudio(false);
+      service.autoplay();
+      const before = started();
+      jasmine.clock().tick(60_000);
+      expect(started()).toBe(before);
+    });
+
+    it('sends everything through the master volume and turns it down when it stops', () => {
+      const connect = spyOn(AudioNode.prototype, 'connect').and.callThrough();
+      const turnDown = spyOn(AudioParam.prototype, 'setTargetAtTime').and.callThrough();
+      service.autoplay();
+      pass(5);
+      const outputs = connect.calls
+        .all()
+        .filter(({ args }) => (args[0] as unknown) instanceof AudioDestinationNode)
+        .map(({ object }) => object as GainNode);
+      expect(outputs.length).toBe(1);
+      turnDown.calls.reset();
+      service.stop();
+      const [call] = turnDown.calls.all();
+      expect(call.object).toBe(outputs[0].gain);
+      expect(call.args[0]).toBe(0);
+    });
+
+    it('plays nothing more and closes the context once when it stops', () => {
+      service.autoplay();
+      pass(1);
+      service.stop();
+      const before = started();
+      pass(5);
+      expect(started()).toBe(before);
+      expect(close).toHaveBeenCalledTimes(1);
+      service.stop();
+      pass(5);
+      expect(close).toHaveBeenCalledTimes(1);
+    });
+  });
 });

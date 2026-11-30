@@ -1,8 +1,11 @@
 import {
+  WrapActivityDTO,
   WrapOpenDTO,
   WrapOwnDTO,
+  WrapPersonCountsDTO,
   WrapRankedDTO,
   WrapRankedPersonDTO,
+  WrapRankingsDTO,
   WrapResponseDTO,
   WrapUsageDTO,
 } from '../../api-services-v2';
@@ -12,6 +15,7 @@ import {
   formatDays,
   formatMoney,
   formatNumber,
+  formatWrapValue,
   WrapValue,
 } from './wrap-format';
 
@@ -35,6 +39,18 @@ export interface WrapRankingRow {
   me: boolean;
 }
 
+export interface WrapMatrixRow {
+  label: string;
+  cells: number[];
+  me: boolean;
+}
+
+/** Figures by row and column, shown as a heat map. */
+export interface WrapMatrix {
+  columns: string[];
+  rows: WrapMatrixRow[];
+}
+
 /** One statistic of the year in review. The story, the overview and the share image all show the same slide. */
 export interface WrapSlide {
   id: string;
@@ -48,6 +64,11 @@ export interface WrapSlide {
   list?: WrapListRow[];
   /** Complete ranking, best first. The first three entries are emphasized. */
   ranking?: WrapRankingRow[];
+  /** Place of the user in the ranking, shown big in the upper right corner. */
+  myPlace?: number;
+  matrix?: WrapMatrix;
+  /** Same figure of the previous year, shown small below the value. */
+  compare?: string;
   orderId?: number;
   shareable: boolean;
 }
@@ -70,6 +91,27 @@ const MONTHS = [
   'Dezember',
 ];
 const WEEKDAYS = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+/** In the order of the backend. */
+const APPROVALS = ['RZ/EDV', 'Möbel', 'Möbelraum', 'Geräteraum', 'Bau', 'Medien'];
+const REASONS = [
+  'Günstigstes Angebot',
+  'Wirtschaftlichstes Angebot',
+  'Einziger Lieferant',
+  'Vertragspartner',
+  'Vorzugsliste',
+  'Sonstiger Grund',
+];
+const SHORT_REASONS = [
+  'Günstigstes',
+  'Wirtschaftl.',
+  'Einziger',
+  'Vertrag',
+  'Vorzugsliste',
+  'Sonstiges',
+];
+/** Statistics of a single moment, a comparison with another year would not mean anything. */
+const NOT_COMPARABLE = ['intro', 'first', 'open-oldest', 'previous', 'saved-filters'];
+const OFFICE_HOURS = { first: 7, last: 18 };
 const MS_PER_HOUR = 3_600_000;
 const TONES: WrapTone[] = ['navy', 'red', 'sky', 'sand'];
 
@@ -77,7 +119,10 @@ const TONES: WrapTone[] = ['navy', 'red', 'sky', 'sand'];
 export function buildWrapSlides(wrap: WrapResponseDTO): WrapSlide[] {
   if (wrap.own.order_count === 0) return [];
 
-  const own = ownSlides(wrap).map(draft => ({ ...draft, section: 'own' as const }));
+  const own = withComparison(ownSlides(wrap), wrap).map(draft => ({
+    ...draft,
+    section: 'own' as const,
+  }));
   const rankings = rankingSlides(wrap).map(draft => ({ ...draft, section: 'ranking' as const }));
   // the summary closes the presentation, whether or not there are rankings
   const last = {
@@ -110,13 +155,41 @@ function ownSlides(wrap: WrapResponseDTO): Draft[] {
     ...orderSlides(own),
     ...timeSlides(own),
     ...hourSlide(own),
+    ...weekSlide(wrap.activity),
     ...moneySlides(own),
     ...sourceSlides(own),
     ...processSlides(own),
     ...openSlides(wrap.open),
+    ...activitySlides(wrap),
     ...usageSlides(wrap.usage),
     ...previousSlide(wrap),
   ];
+}
+
+/** The previous year consists of the same slides, so every figure finds its counterpart by id. */
+function withComparison(slides: Draft[], wrap: WrapResponseDTO): Draft[] {
+  if (!wrap.previous) return slides;
+  const before = new Map(
+    ownSlides({ ...wrap, ...wrap.previous, previous: null }).map(slide => [slide.id, slide])
+  );
+  const label = wrap.in_progress ? 'Vorjahr bis heute' : 'Vorjahr';
+  return slides.map(slide => {
+    const other = before.get(slide.id);
+    if (!other || NOT_COMPARABLE.includes(slide.id)) return slide;
+    if (!slide.value || !other.value) {
+      return other.headline ? { ...slide, compare: `${label}: ${other.headline}` } : slide;
+    }
+    const change = percentChange(slide.value, other.value);
+    const suffix = change ? ` (${change})` : '';
+    return { ...slide, compare: `${label}: ${formatWrapValue(other.value)}${suffix}` };
+  });
+}
+
+function percentChange(now: WrapValue, before: WrapValue): string | undefined {
+  const currency = (value: WrapValue) => (value.kind === 'money' ? value.currency : undefined);
+  if (currency(now) !== currency(before) || before.amount === 0) return undefined;
+  const amount = ((now.amount - before.amount) / before.amount) * 100;
+  return formatWrapValue({ kind: 'percent', amount });
 }
 
 function orderSlides(own: WrapOwnDTO): Draft[] {
@@ -192,6 +265,33 @@ function hourSlide(own: WrapOwnDTO): Draft[] {
         value,
         highlight: i === hour,
       })),
+    },
+  ];
+}
+
+function weekSlide(activity: WrapActivityDTO): Draft[] {
+  const week = activity.orders_per_weekday_hour;
+  const highest = Math.max(...week.flat());
+  if (highest === 0) return [];
+  const day = week.findIndex(hours => hours.includes(highest));
+  const hour = week[day].indexOf(highest);
+  const used = week.flatMap(hours => hours.flatMap((count, h) => (count > 0 ? [h] : [])));
+  const first = Math.min(OFFICE_HOURS.first, ...used);
+  const last = Math.max(OFFICE_HOURS.last, ...used);
+  return [
+    {
+      id: 'week-matrix',
+      title: 'Dein Bestellrhythmus',
+      headline: `${WEEKDAYS[day]}, ${hour} bis ${(hour + 1) % 24} Uhr`,
+      lines: [formatOrders(highest)],
+      matrix: {
+        columns: Array.from({ length: last - first + 1 }, (_, i) => String(first + i)),
+        rows: week.map((hours, i) => ({
+          label: WEEKDAYS[i].slice(0, 2),
+          cells: hours.slice(first, last + 1),
+          me: false,
+        })),
+      },
     },
   ];
 }
@@ -296,7 +396,7 @@ function processSlides(own: WrapOwnDTO): Draft[] {
       id: 'average',
       title: 'Vom Anlegen bis zum Versand',
       value: { kind: 'days', amount: own.average_days },
-      lines: ['Im Durchschnitt über deine versendeten Bestellungen.'],
+      lines: ['Im Durchschnitt aller versendeten Bestellungen.'],
     });
   }
   if (own.fastest_order) {
@@ -369,6 +469,81 @@ function openSlides(open: WrapOpenDTO): Draft[] {
   return slides;
 }
 
+function activitySlides({ activity, own, rankings }: WrapResponseDTO): Draft[] {
+  const slides: Draft[] = [];
+  if (activity.recipients.length > 0) {
+    slides.push({
+      id: 'recipients',
+      title: 'Für sie hast du am meisten bestellt',
+      headline: activity.recipients[0].name,
+      list: list(activity.recipients, formatOrders),
+    });
+  }
+  if (activity.status_change_count > 0) {
+    const average = activity.status_change_count / own.order_count;
+    slides.push({
+      id: 'status-changes',
+      title: 'So oft hat sich ein Status geändert',
+      value: {
+        kind: 'count',
+        amount: activity.status_change_count,
+        one: 'Änderung',
+        many: 'Änderungen',
+      },
+      lines: [`Im Schnitt ${formatDecimal(average)} pro Bestellung.`],
+      list: activity.most_changed_orders.map(({ label, count }) => ({
+        name: label,
+        value: formatChanges(count),
+      })),
+    });
+  }
+  const approvals = sum(activity.approvals);
+  if (approvals > 0) {
+    slides.push({
+      id: 'approvals',
+      title: 'Eingeholte Freigaben',
+      value: { kind: 'count', amount: approvals, one: 'Freigabe', many: 'Freigaben' },
+      matrix: ownAndAverage(activity.approvals, rankings),
+    });
+  }
+  if (sum(activity.reasons) > 0) {
+    const reasons = activity.reasons
+      .map((count, i) => ({ name: REASONS[i], count }))
+      .filter(reason => reason.count > 0)
+      .sort((a, b) => b.count - a.count);
+    slides.push({
+      id: 'reasons',
+      title: 'So begründest du die Lieferantenauswahl',
+      headline: reasons[0].name,
+      list: list(reasons, formatNumber),
+    });
+  }
+  if (activity.insy_order_count > 0) {
+    slides.push({
+      id: 'insy',
+      title: 'An InSy übertragen',
+      value: orderValue(activity.insy_order_count),
+    });
+  }
+  return slides;
+}
+
+/** People without any approval count as well, otherwise the average would look too high. */
+function ownAndAverage(counts: number[], rankings: WrapRankingsDTO | null): WrapMatrix {
+  const average = (i: number) => {
+    const total = sum(rankings!.approvals.map(person => person.counts[i]));
+    return Math.round((total / rankings!.participant_count) * 10) / 10;
+  };
+  return {
+    columns: rankings ? ['Eigene', 'Ø alle'] : ['Eigene'],
+    rows: counts.map((count, i) => ({
+      label: APPROVALS[i],
+      cells: rankings ? [count, average(i)] : [count],
+      me: false,
+    })),
+  };
+}
+
 function usageSlides(usage: WrapUsageDTO): Draft[] {
   const slides: Draft[] = [];
   if (usage.most_mailed_order) {
@@ -412,7 +587,7 @@ function usageSlides(usage: WrapUsageDTO): Draft[] {
 
 function previousSlide(wrap: WrapResponseDTO): Draft[] {
   if (!wrap.previous) return [];
-  const before = wrap.previous.order_count;
+  const before = wrap.previous.own.order_count;
   const period = wrap.in_progress ? `im selben Zeitraum ${wrap.year - 1}` : `${wrap.year - 1}`;
   return [
     {
@@ -444,6 +619,21 @@ function rankingSlides(wrap: WrapResponseDTO): Draft[] {
     ...peopleSlide('rank-volume', 'Höchstes Volumen in Euro', rankings.volume, formatEuro),
     ...peopleSlide('rank-savings', 'Am meisten gespart', rankings.savings, formatEuro),
     ...peopleSlide('rank-speed', 'Schnellster Versand im Schnitt', rankings.speed, formatDays),
+    ...pairSlide(rankings.pairs),
+    ...peopleSlide(
+      'rank-status',
+      'Meiste Statusänderungen pro Bestellung',
+      rankings.status_changes,
+      formatChanges
+    ),
+    ...peopleSlide('rank-insy', 'Meiste Exporte zu InSy', rankings.insy, formatOrders),
+    ...matrixSlide('rank-approvals', 'Meiste Freigaben', rankings.approvals, APPROVALS),
+    ...matrixSlide(
+      'rank-reasons',
+      'Meiste Begründungen der Lieferantenauswahl',
+      rankings.reasons,
+      SHORT_REASONS
+    ),
     {
       id: 'all-months',
       title: 'Der stärkste Monat von allen',
@@ -480,12 +670,49 @@ function peopleSlide(
       id,
       title,
       lines: me ? [`Du bist auf Platz ${me.place} von ${people.length}.`] : [],
+      myPlace: me?.place,
       ranking: people.map(({ place, name, value, me }) => ({
         place,
         name,
         value: format(value),
         me,
       })),
+    },
+  ];
+}
+
+function pairSlide(pairs: WrapRankedPersonDTO[]): Draft[] {
+  return peopleSlide('rank-pairs', 'Wer für wen am meisten bestellt', pairs, formatOrders).map(
+    slide => ({
+      ...slide,
+      lines: slide.myPlace
+        ? [`Du bist auf Platz ${slide.myPlace} von ${pairs.length} Paaren.`]
+        : [],
+    })
+  );
+}
+
+function matrixSlide(
+  id: string,
+  title: string,
+  people: WrapPersonCountsDTO[],
+  columns: string[]
+): Draft[] {
+  if (people.length === 0) return [];
+  const me = people.find(person => person.me);
+  const myPlace = me
+    ? people.filter(person => sum(person.counts) > sum(me.counts)).length + 1
+    : undefined;
+  return [
+    {
+      id,
+      title,
+      lines: myPlace ? [`Du bist auf Platz ${myPlace} von ${people.length}.`] : [],
+      myPlace,
+      matrix: {
+        columns,
+        rows: people.map(({ name, counts, me }) => ({ label: name, cells: counts, me })),
+      },
     },
   ];
 }
@@ -518,6 +745,18 @@ function outro({ own, year }: WrapResponseDTO): Draft {
 
 function formatOrders(count: number): string {
   return formatCount(count, 'Bestellung', 'Bestellungen');
+}
+
+function formatChanges(count: number): string {
+  return `${formatDecimal(count)} ${count === 1 ? 'Änderung' : 'Änderungen'}`;
+}
+
+function formatDecimal(amount: number): string {
+  return new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 }).format(amount);
+}
+
+function sum(values: number[]): number {
+  return values.reduce((total, value) => total + value, 0);
 }
 
 function formatPieces(count: number): string {

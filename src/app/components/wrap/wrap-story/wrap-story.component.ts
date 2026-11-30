@@ -21,11 +21,8 @@ import { WrapSlide } from '../wrap-slides';
 
 const TICK_MS = 100;
 
-/** Time a slide stays on screen in milliseconds. Rankings and lists take longer to read. */
-export function slideDuration(slide: WrapSlide): number {
-  if (slide.ranking) return 9000;
-  return slide.list || slide.bars ? 6500 : 5000;
-}
+/** Time every slide stays on screen. */
+export const SLIDE_DURATION_MS = 8000;
 
 /** Full screen presentation that plays the slides one after the other. */
 @Component({
@@ -50,7 +47,7 @@ export class WrapStoryComponent implements OnInit {
   protected readonly isLast = computed(() => this.index() === this.slides().length - 1);
   /** Share of the current slide that has been played, in percent. */
   protected readonly progress = computed(() =>
-    Math.min(100, (this.elapsed() / slideDuration(this.slide())) * 100)
+    Math.min(100, (this.elapsed() / SLIDE_DURATION_MS) * 100)
   );
 
   protected readonly music = inject(WrapMusicService);
@@ -77,7 +74,10 @@ export class WrapStoryComponent implements OnInit {
   }
 
   protected go(step: number): void {
-    const target = this.index() + step;
+    this.jump(this.index() + step);
+  }
+
+  protected jump(target: number): void {
     if (target < 0 || target >= this.slides().length) return;
     this.index.set(target);
     this.elapsed.set(0);
@@ -112,8 +112,7 @@ export class WrapStoryComponent implements OnInit {
 
   private tick(): void {
     if (this.paused() || this.document.hidden) return;
-    if (this.elapsed() < slideDuration(this.slide()))
-      this.elapsed.update(elapsed => elapsed + TICK_MS);
+    if (this.elapsed() < SLIDE_DURATION_MS) this.elapsed.update(elapsed => elapsed + TICK_MS);
     else this.go(1);
   }
 }

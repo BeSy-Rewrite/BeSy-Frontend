@@ -1,22 +1,35 @@
-<article class="slip">
-  <h3>{{ slide().title }}</h3>
-
-  @if (finalValue()) {
-    <p class="value" [class.long]="longValue()">
-      <span aria-hidden="true">{{ shownValue() }}</span>
-      <span class="sr-only">{{ finalValue() }}</span>
+<article class="slip" [class.has-place]="slide().myPlace">
+  @if (slide().myPlace; as place) {
+    <p class="my-place" [class.wide]="place > 99">
+      <span>Platz</span>
+      <strong>{{ place }}</strong>
     </p>
   }
 
-  @for (line of slide().lines; track $index) {
-    <p class="line">
-      @if (slide().orderId && $last) {
-        <a [routerLink]="['/orders', slide().orderId]">{{ line }}</a>
-      } @else {
-        {{ line }}
-      }
-    </p>
-  }
+  <header>
+    <h3>{{ slide().title }}</h3>
+
+    @if (finalValue()) {
+      <p class="value" [class.long]="longValue()">
+        <span aria-hidden="true">{{ shownValue() }}</span>
+        <span class="sr-only">{{ finalValue() }}</span>
+      </p>
+    }
+
+    @if (slide().compare) {
+      <p class="compare">{{ slide().compare }}</p>
+    }
+
+    @for (line of slide().lines; track $index) {
+      <p class="line">
+        @if (slide().orderId && $last) {
+          <a [routerLink]="['/orders', slide().orderId]">{{ line }}</a>
+        } @else {
+          {{ line }}
+        }
+      </p>
+    }
+  </header>
 
   @if (slide().bars; as bars) {
     <div
@@ -28,20 +41,52 @@
       @for (bar of bars; track $index) {
         <div class="bar" [class.highlight]="bar.highlight">
           <div class="column">
+            <span class="number" [style.animation-delay.ms]="1000 + $index * 50">{{
+              bar.value || ''
+            }}</span>
             <div
               class="fill"
-              [style.height.%]="(bar.value / maxBar()) * 100"
+              [style.--share]="bar.value / maxBar()"
               [style.animation-delay.ms]="600 + $index * 50"
             ></div>
           </div>
-          <span>{{ bar.label }}</span>
+          <span class="label">{{ bar.label }}</span>
         </div>
       }
     </div>
   }
 
+  @if (slide().matrix; as matrix) {
+    <div class="matrix" tabindex="0" role="group" [attr.aria-label]="slide().title">
+      <table [class.dense]="matrix.columns.length > 8">
+        <thead>
+          <tr>
+            <th></th>
+            @for (column of matrix.columns; track $index) {
+              <th scope="col" [class.upright]="matrix.columns.length > 2 && column.length > 2">
+                <span>{{ column }}</span>
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of matrix.rows; track $index) {
+            <tr [class.me]="row.me">
+              <th scope="row">{{ row.label }}</th>
+              @for (cell of row.cells; track $index) {
+                <td [style.--share]="cell / maxCell()" [class.strong]="cell / maxCell() > 0.55">
+                  {{ cell ? cell.toLocaleString('de-DE') : '' }}
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
   @if (slide().list; as list) {
-    <dl>
+    <dl [attr.tabindex]="list.length > 6 ? 0 : null">
       @for (row of list; track $index) {
         <div [style.animation-delay.ms]="600 + $index * 180">
           <dt>{{ row.name }}</dt>
@@ -64,7 +109,7 @@
   }
 
   @if (rest().length > 0) {
-    <ol class="rest" tabindex="0" aria-label="Weitere Plätze">
+    <ol class="rest" [class.single]="longNames()" tabindex="0" aria-label="Weitere Plätze">
       @for (row of rest(); track $index) {
         <li [class.me]="row.me">
           <span class="place">{{ row.place }}</span>

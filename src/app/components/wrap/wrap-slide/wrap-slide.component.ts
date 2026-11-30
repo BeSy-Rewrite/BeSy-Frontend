@@ -13,7 +13,7 @@ const COUNT_UP_MS = 1100;
   templateUrl: './wrap-slide.component.html',
   styleUrl: './wrap-slide.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.animated]': 'animated()', '[class.ranked]': '!!slide().ranking' },
+  host: { '[class.animated]': 'animated()', '[class.ranked]': 'dense()' },
 })
 export class WrapSlideComponent {
   readonly slide = input.required<WrapSlide>();
@@ -28,8 +28,18 @@ export class WrapSlideComponent {
     const value = this.finalValue() ?? '';
     return value.length > 22 || value.split(/\s/).some(word => word.length > 13);
   });
+  /** More content than a single number needs a smaller font to fit on the screen. */
+  protected readonly dense = computed(() => {
+    const { ranking, matrix, list } = this.slide();
+    return !!ranking || !!matrix || (list?.length ?? 0) > 4;
+  });
   protected readonly podium = computed(() => this.slide().ranking?.slice(0, 3) ?? []);
   protected readonly rest = computed(() => this.slide().ranking?.slice(3) ?? []);
+  /** Names that would not fit into two columns. */
+  protected readonly longNames = computed(() => this.rest().some(row => row.name.length > 34));
+  protected readonly maxCell = computed(() =>
+    Math.max(1, ...(this.slide().matrix?.rows ?? []).flatMap(row => row.cells))
+  );
   protected readonly maxBar = computed(() =>
     Math.max(1, ...(this.slide().bars ?? []).map(bar => bar.value))
   );

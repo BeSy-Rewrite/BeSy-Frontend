@@ -9,16 +9,39 @@
 
 :host(.animated) {
   --unit: 1.5;
+  display: flex;
+  flex-direction: column;
 }
 
 .slip {
   @include wrap.perforated;
 
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: calc(0.6rem * var(--unit));
+  min-height: 0;
   padding: calc(2rem * var(--unit)) calc(1.75rem * var(--unit));
   background: #fff;
+}
+
+// what does not fit on the screen scrolls inside the slip, the rest keeps its size
+.slip > * {
+  flex-shrink: 0;
+}
+
+.slip > .rest,
+.slip > .matrix,
+.slip > dl {
+  flex-shrink: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+header {
+  display: flex;
+  flex-direction: column;
+  gap: calc(0.6rem * var(--unit));
 }
 
 h3 {
@@ -53,6 +76,47 @@ h3 {
     text-decoration: underline;
     text-underline-offset: 3px;
   }
+}
+
+.compare {
+  margin: 0;
+  font-size: calc(0.85rem * var(--unit));
+  color: wrap.$quiet;
+}
+
+// the own place must be visible at a glance, texts wrap in front of it
+.my-place {
+  position: absolute;
+  top: calc(1.4rem * var(--unit));
+  right: calc(1.2rem * var(--unit));
+  display: grid;
+  place-content: center;
+  width: calc(5.5rem * var(--unit));
+  aspect-ratio: 1;
+  margin: 0;
+  border: calc(4px * var(--unit)) solid wrap.$red;
+  border-radius: 50%;
+  color: wrap.$red;
+  line-height: 1;
+  text-align: center;
+  rotate: 8deg;
+
+  span {
+    font-size: calc(0.85rem * var(--unit));
+  }
+
+  strong {
+    font-size: calc(2.6rem * var(--unit));
+  }
+
+  &.wide strong {
+    font-size: calc(1.8rem * var(--unit));
+  }
+}
+
+.has-place header {
+  min-height: calc(5.2rem * var(--unit));
+  padding-right: calc(5.8rem * var(--unit));
 }
 
 ol {
@@ -126,10 +190,19 @@ ol {
 :host(.animated.ranked) {
   --unit: 1.25;
 
+  .matrix {
+    max-height: none;
+  }
+
   .rest {
-    max-height: 24rem;
+    max-height: none;
+    font-size: calc(0.74rem * var(--unit));
     columns: 2;
     column-gap: 2.5rem;
+  }
+
+  .rest.single {
+    columns: 1;
   }
 
   .rest li {
@@ -168,18 +241,31 @@ ol {
 .bar span {
   display: flex;
   justify-content: center;
-  height: 1.4em;
   white-space: nowrap;
+}
+
+.label {
+  height: 1.4em;
+}
+
+.number {
+  height: 1.3em;
+  color: wrap.$quiet;
+
+  .dense & {
+    font-size: 0.75em;
+  }
 }
 
 .column {
   flex: 1;
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
+  justify-content: flex-end;
 }
 
 .fill {
-  width: 100%;
+  height: calc((100% - 1.3em) * var(--share));
   min-height: 2px;
   background: wrap.$muted;
   transform-origin: bottom;
@@ -187,6 +273,64 @@ ol {
 
 .highlight .fill {
   background: wrap.$red;
+}
+
+.matrix {
+  max-height: 24rem;
+  overflow: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 2px;
+  table-layout: fixed;
+  font-size: calc(0.8rem * var(--unit));
+  line-height: 1.2;
+
+  &.dense {
+    border-spacing: 1px;
+    font-size: calc(0.62rem * var(--unit));
+  }
+}
+
+th {
+  padding: 0;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+
+  &:first-child {
+    width: 34%;
+    padding-right: 0.4em;
+    text-align: left;
+  }
+
+  .dense &:first-child {
+    width: 2.2em;
+  }
+}
+
+.upright span {
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  white-space: nowrap;
+}
+
+tbody td {
+  height: 2.1em;
+  padding: 0;
+  background: color-mix(in srgb, wrap.$red calc(var(--share) * 100%), #f3f4f6);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+
+  &.strong {
+    color: #fff;
+  }
+}
+
+tr.me th {
+  color: wrap.$red;
+  font-weight: 700;
 }
 
 dl {
@@ -244,6 +388,14 @@ dl {
   :host(.animated) {
     .slip {
       animation: print 0.8s steps(16) both;
+    }
+
+    .my-place {
+      animation: stamp 0.25s 1.9s ease-in both;
+    }
+
+    .number {
+      animation: appear 0.2s linear both;
     }
 
     .fill {

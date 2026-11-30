@@ -1663,6 +1663,7 @@ components:
         - own
         - open
         - usage
+        - activity
         - previous
         - rankings
       properties:
@@ -1677,6 +1678,8 @@ components:
           $ref: '#/components/schemas/WrapOpenDTO'
         usage:
           $ref: '#/components/schemas/WrapUsageDTO'
+        activity:
+          $ref: '#/components/schemas/WrapActivityDTO'
         previous:
           nullable: true
           allOf:
@@ -1800,20 +1803,19 @@ components:
     WrapPreviousDTO:
       type: object
       required:
-        - order_count
-        - item_quantity
-        - volume
+        - own
+        - open
+        - usage
+        - activity
       properties:
-        order_count:
-          type: integer
-          format: int64
-        item_quantity:
-          type: integer
-          format: int64
-        volume:
-          type: array
-          items:
-            $ref: '#/components/schemas/WrapMoneyDTO'
+        own:
+          $ref: '#/components/schemas/WrapOwnDTO'
+        open:
+          $ref: '#/components/schemas/WrapOpenDTO'
+        usage:
+          $ref: '#/components/schemas/WrapUsageDTO'
+        activity:
+          $ref: '#/components/schemas/WrapActivityDTO'
 
     WrapOpenDTO:
       type: object
@@ -1871,6 +1873,66 @@ components:
           type: integer
           format: int64
 
+    WrapActivityDTO:
+      type: object
+      required:
+        - orders_per_weekday_hour
+        - status_change_count
+        - most_changed_orders
+        - approvals
+        - reasons
+        - insy_order_count
+        - recipients
+      properties:
+        orders_per_weekday_hour:
+          type: array
+          items:
+            type: array
+            items:
+              type: integer
+              format: int64
+        status_change_count:
+          type: integer
+          format: int64
+        most_changed_orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/WrapCountedOrderDTO'
+        approvals:
+          type: array
+          items:
+            type: integer
+            format: int64
+        reasons:
+          type: array
+          items:
+            type: integer
+            format: int64
+        insy_order_count:
+          type: integer
+          format: int64
+        recipients:
+          type: array
+          items:
+            $ref: '#/components/schemas/WrapRankedDTO'
+
+    WrapPersonCountsDTO:
+      type: object
+      required:
+        - name
+        - counts
+        - me
+      properties:
+        name:
+          type: string
+        counts:
+          type: array
+          items:
+            type: integer
+            format: int64
+        me:
+          type: boolean
+
     WrapCountedOrderDTO:
       type: object
       required:
@@ -1913,6 +1975,11 @@ components:
         - volume
         - savings
         - speed
+        - pairs
+        - status_changes
+        - insy
+        - approvals
+        - reasons
         - participant_count
         - order_count
         - orders_per_month
@@ -1940,6 +2007,26 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/WrapRankedPersonDTO'
+        pairs:
+          type: array
+          items:
+            $ref: '#/components/schemas/WrapRankedPersonDTO'
+        status_changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/WrapRankedPersonDTO'
+        insy:
+          type: array
+          items:
+            $ref: '#/components/schemas/WrapRankedPersonDTO'
+        approvals:
+          type: array
+          items:
+            $ref: '#/components/schemas/WrapPersonCountsDTO'
+        reasons:
+          type: array
+          items:
+            $ref: '#/components/schemas/WrapPersonCountsDTO'
         participant_count:
           type: integer
           format: int64

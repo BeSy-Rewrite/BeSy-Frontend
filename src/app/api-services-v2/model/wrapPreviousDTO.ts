@@ -7,12 +7,16 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
-import { WrapMoneyDTO } from './wrapMoneyDTO';
+import { WrapUsageDTO } from './wrapUsageDTO';
+import { WrapOpenDTO } from './wrapOpenDTO';
+import { WrapActivityDTO } from './wrapActivityDTO';
+import { WrapOwnDTO } from './wrapOwnDTO';
 
 
 export interface WrapPreviousDTO { 
-    order_count: number;
-    item_quantity: number;
-    volume: Array<WrapMoneyDTO>;
+    own: WrapOwnDTO;
+    open: WrapOpenDTO;
+    usage: WrapUsageDTO;
+    activity: WrapActivityDTO;
 }
 

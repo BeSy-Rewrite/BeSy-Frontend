@@ -9,23 +9,55 @@
   display: grid;
   grid-template-rows: auto auto 1fr auto auto;
   font-family: wrap.$font;
+
+  // custom properties cannot fade, so everything in here takes its color from currentColor
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      background-color 0.7s ease,
+      color 0.7s ease;
+  }
 }
 
 .progress {
   display: flex;
-  gap: 3px;
-  padding: 12px 16px 0;
+  padding: 0 16px;
+
+  // the space around the thin line belongs to the button, so that fingers can hit it
+  button {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    height: 28px;
+    padding: 0 1px;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    outline: 0; // the line inside gets it, a button of a few pixels has no room
+  }
 
   span {
     flex: 1;
     height: 4px;
-    background: color-mix(in srgb, var(--on-surface) 25%, transparent);
+    background: color-mix(in srgb, currentColor 25%, transparent);
   }
 
   i {
     display: block;
     height: 100%;
-    background: var(--on-surface);
+    background: currentColor;
+  }
+
+  button:focus-visible span {
+    height: 8px;
+  }
+
+  // touch screens keep the hover state after a tap
+  @media (hover: hover) {
+    button:hover span {
+      height: 8px;
+    }
   }
 }
 
@@ -38,6 +70,7 @@
 }
 
 .controls {
+  padding-top: 0;
   justify-content: flex-end;
 }
 
@@ -46,7 +79,8 @@
   padding-bottom: 24px;
 }
 
-button {
+.controls button,
+.footer button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -55,7 +89,7 @@ button {
   height: 44px;
   border: 0;
   border-radius: 22px;
-  background: color-mix(in srgb, var(--on-surface) 14%, transparent);
+  background: color-mix(in srgb, currentColor 14%, transparent);
   color: inherit;
   font: inherit;
   cursor: pointer;
@@ -65,12 +99,7 @@ button {
   }
 
   &:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--on-surface) 26%, transparent);
-  }
-
-  &:focus-visible {
-    outline: 3px solid var(--on-surface);
-    outline-offset: 2px;
+    background: color-mix(in srgb, currentColor 26%, transparent);
   }
 
   &:disabled {
@@ -79,8 +108,16 @@ button {
   }
 }
 
+.progress button:focus-visible span,
+.controls button:focus-visible,
+.footer button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+
 .stage {
   display: grid;
+  grid-template-rows: minmax(0, 1fr);
   align-items: safe center;
   justify-items: center;
   min-height: 0;
@@ -96,6 +133,7 @@ button {
 
 app-wrap-slide {
   width: min(100%, 34rem);
+  max-height: 100%;
 }
 
 @media (min-width: 900px) and (min-height: 850px) {

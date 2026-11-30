@@ -1,6 +1,13 @@
 import { formatWrapValue } from './wrap-format';
 import { buildWrapSlides, WrapSlide } from './wrap-slides';
-import { hours, rankingsFixture, wrapFixture } from './wrap-test-data';
+import {
+  activityFixture,
+  hours,
+  previousFixture,
+  rankingsFixture,
+  week,
+  wrapFixture,
+} from './wrap-test-data';
 
 const ids = (slides: WrapSlide[]) => slides.map(s => s.id);
 const find = (slides: WrapSlide[], id: string) => slides.find(s => s.id === id)!;
@@ -60,6 +67,15 @@ describe('buildWrapSlides', () => {
             request_count: null,
             saved_filter_count: 0,
           },
+          activity: {
+            orders_per_weekday_hour: week({}),
+            status_change_count: 0,
+            most_changed_orders: [],
+            approvals: [0, 0, 0, 0, 0, 0],
+            reasons: [0, 0, 0, 0, 0, 0],
+            insy_order_count: 0,
+            recipients: [],
+          },
         }
       )
     );
@@ -111,6 +127,165 @@ describe('buildWrapSlides', () => {
   it('says that a running year is compared with the same period', () => {
     const slide = find(buildWrapSlides(wrapFixture({}, { in_progress: true })), 'previous');
     expect(slide.lines.join(' ')).toContain('im selben Zeitraum 2024');
+  });
+
+  it('compares every number with the previous year', () => {
+    const slides = buildWrapSlides(wrapFixture());
+    const compare = (id: string) => find(slides, id).compare?.replace(/\s/g, ' ');
+    expect(compare('orders')).toBe('Vorjahr: 20 Bestellungen (+20 %)');
+    expect(compare('items')).toBe('Vorjahr: 240 Stück (+100 %)');
+    expect(compare('volume')).toBe('Vorjahr: 10.000 € (+43 %)');
+    expect(compare('average')).toBe('Vorjahr: 12 Tage (-22 %)');
+    expect(compare('open-average')).toBe('Vorjahr: 17 Tage (+100 %)');
+    expect(compare('searches')).toBe('Vorjahr: 21 Suchen (+100 %)');
+    expect(compare('insy')).toBe('Vorjahr: 3 Bestellungen (+100 %)');
+  });
+
+  it('compares headlines without a percentage', () => {
+    expect(find(buildWrapSlides(wrapFixture()), 'months').compare).toBe('Vorjahr: März');
+  });
+
+  it('says that a running year is compared with the same days', () => {
+    const slides = buildWrapSlides(wrapFixture({}, { in_progress: true }));
+    expect(find(slides, 'orders').compare).toContain('Vorjahr bis heute: 20');
+  });
+
+  it('shows no percentage across currencies', () => {
+    const previous = previousFixture({ volume: [{ currency: 'USD', amount: 100 }] });
+    const slides = buildWrapSlides(wrapFixture({}, { previous }));
+    expect(find(slides, 'volume').compare).toMatch(/^Vorjahr: 100\s\$$/);
+  });
+
+  it('does not compare with a year without that figure', () => {
+    const slides = buildWrapSlides(wrapFixture({}, { previous: previousFixture({ savings: 0 }) }));
+    expect(find(slides, 'savings').compare).toBeUndefined();
+    expect(
+      buildWrapSlides(wrapFixture({}, { previous: null })).every(s => s.compare === undefined)
+    ).toBeTrue();
+  });
+
+  it('only compares the own statistics', () => {
+    const slides = buildWrapSlides(wrapFixture());
+    expect(slides.filter(s => s.section === 'ranking').every(s => !s.compare)).toBeTrue();
+    for (const id of ['intro', 'first', 'open-oldest', 'previous']) {
+      expect(find(slides, id).compare).withContext(id).toBeUndefined();
+    }
+  });
+
+  it('crosses weekday and time of day', () => {
+    const slide = find(buildWrapSlides(wrapFixture()), 'week-matrix');
+    expect(slide.headline).toBe('Mittwoch, 10 bis 11 Uhr');
+    expect(slide.lines).toEqual(['7 Bestellungen']);
+    expect(slide.matrix!.rows.map(r => r.label)).toEqual([
+      'Mo',
+      'Di',
+      'Mi',
+      'Do',
+      'Fr',
+      'Sa',
+      'So',
+    ]);
+    expect(slide.matrix!.columns[0]).toBe('7');
+    expect(slide.matrix!.columns.at(-1)).toBe('18');
+    expect(slide.matrix!.rows[2].cells[3]).toBe(7);
+    expect(slide.matrix!.rows.every(r => r.cells.length === 12)).toBeTrue();
+  });
+
+  it('extends the week matrix for early birds and night owls', () => {
+    const activity = activityFixture({ orders_per_weekday_hour: week({ 0: { 5: 1, 22: 1 } }) });
+    const { columns } = find(buildWrapSlides(wrapFixture({}, { activity })), 'week-matrix').matrix!;
+    expect([columns[0], columns.at(-1)]).toEqual(['5', '22']);
+  });
+
+  it('shows the orders with the most status changes', () => {
+    const slide = find(buildWrapSlides(wrapFixture()), 'status-changes');
+    expect(value(slide)).toBe('60 Änderungen');
+    expect(slide.lines).toEqual(['Im Schnitt 2,5 pro Bestellung.']);
+    expect(slide.list).toEqual([
+      { name: 'Serverschrank', value: '9 Änderungen' },
+      { name: 'Kabel', value: '4 Änderungen' },
+    ]);
+  });
+
+  it('compares the own approvals with the average', () => {
+    const slide = find(buildWrapSlides(wrapFixture()), 'approvals');
+    expect(value(slide)).toBe('7 Freigaben');
+    expect(slide.matrix!.columns).toEqual(['Eigene', 'Ø alle']);
+    // 9 of this kind among 14 people
+    expect(slide.matrix!.rows[0]).toEqual({ label: 'RZ/EDV', cells: [4, 0.6], me: false });
+    expect(slide.matrix!.rows.length).toBe(6);
+  });
+
+  it('shows the own approvals without an average if there is nobody to compare with', () => {
+    const slide = find(buildWrapSlides(wrapFixture({}, { rankings: null })), 'approvals');
+    expect(slide.matrix!.columns).toEqual(['Eigene']);
+    expect(slide.matrix!.rows[0].cells).toEqual([4]);
+  });
+
+  it('shows the reasons for choosing a supplier, most frequent first', () => {
+    const slide = find(buildWrapSlides(wrapFixture()), 'reasons');
+    expect(slide.headline).toBe('Günstigstes Angebot');
+    expect(slide.list).toEqual([
+      { name: 'Günstigstes Angebot', value: '10' },
+      { name: 'Wirtschaftlichstes Angebot', value: '5' },
+      { name: 'Sonstiger Grund', value: '1' },
+    ]);
+  });
+
+  it('shows for whom most orders were placed', () => {
+    const slide = find(buildWrapSlides(wrapFixture()), 'recipients');
+    expect(slide.headline).toBe('Prof. Muster');
+    expect(slide.list![1]).toEqual({ name: 'Labor Team', value: '3 Bestellungen' });
+  });
+
+  it('shows the own place big', () => {
+    const slides = buildWrapSlides(wrapFixture());
+    expect(find(slides, 'rank-orders').myPlace).toBe(3);
+    expect(find(slides, 'rank-approvals').myPlace).toBe(2);
+    expect(find(slides, 'all-suppliers').myPlace).toBeUndefined();
+  });
+
+  it('ranks pairs, status changes and exports', () => {
+    const slides = buildWrapSlides(wrapFixture());
+    expect(find(slides, 'rank-pairs').ranking![0].value).toBe('12 Bestellungen');
+    expect(find(slides, 'rank-pairs').lines).toEqual(['Du bist auf Platz 3 von 3 Paaren.']);
+    expect(find(slides, 'rank-status').ranking![0].value).toBe('4,5 Änderungen');
+    expect(find(slides, 'rank-insy').ranking![0].value).toBe('11 Bestellungen');
+  });
+
+  it('crosses people with approvals and reasons', () => {
+    const slides = buildWrapSlides(wrapFixture());
+    const approvals = find(slides, 'rank-approvals');
+    expect(approvals.matrix!.rows.map(r => r.label)).toEqual([
+      'Kollege 1',
+      'Dana Demo',
+      'Kollege 2',
+    ]);
+    expect(approvals.matrix!.rows[1].me).toBeTrue();
+    expect(approvals.matrix!.columns.length).toBe(6);
+    expect(approvals.lines).toEqual(['Du bist auf Platz 2 von 3.']);
+    expect(find(slides, 'rank-reasons').matrix!.rows[0].cells).toEqual([10, 5, 0, 0, 0, 1]);
+  });
+
+  it('only addresses the user where the share image can replace it', () => {
+    for (const slide of buildWrapSlides(wrapFixture())) {
+      const texts = [
+        ...slide.lines.map(line => line.replace(/^Du bist/, '')),
+        ...(slide.matrix?.columns ?? []),
+        slide.compare ?? '',
+      ];
+      const addressed = texts.filter(text => /\b(du|dein\w*)\b/i.test(text));
+      if (slide.shareable) expect(addressed).withContext(slide.id).toEqual([]);
+    }
+  });
+
+  it('gives people with equal totals the same place in a matrix', () => {
+    const approvals = [
+      { name: 'A', counts: [3, 0, 0, 0, 0, 0], me: false },
+      { name: 'B', counts: [0, 3, 0, 0, 0, 0], me: true },
+    ];
+    const slides = buildWrapSlides(wrapFixture({}, { rankings: rankingsFixture({ approvals }) }));
+    expect(find(slides, 'rank-approvals').myPlace).toBe(1);
   });
 
   it('ranks everyone with their figure and marks the user', () => {
