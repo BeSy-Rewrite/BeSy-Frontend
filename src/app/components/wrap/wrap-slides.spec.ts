@@ -1,6 +1,6 @@
 import { formatWrapValue } from './wrap-format';
 import { buildWrapSlides, WrapSlide } from './wrap-slides';
-import { rankingsFixture, wrapFixture } from './wrap-test-data';
+import { hours, rankingsFixture, wrapFixture } from './wrap-test-data';
 
 const ids = (slides: WrapSlide[]) => slides.map(s => s.id);
 const find = (slides: WrapSlide[], id: string) => slides.find(s => s.id === id)!;
@@ -31,6 +31,7 @@ describe('buildWrapSlides', () => {
           item_quantity: 0,
           position_count: 0,
           placed_count: 0,
+          orders_per_hour: hours({}),
           volume: [],
           first_order: null,
           top_suppliers: [],
@@ -80,6 +81,26 @@ describe('buildWrapSlides', () => {
         .map(b => b.value)
     ).toEqual([6]);
     expect(find(slides, 'weekdays').headline).toBe('Montag');
+  });
+
+  it('shows the favorite time of day', () => {
+    const slide = find(buildWrapSlides(wrapFixture()), 'hours');
+    expect(slide.headline).toBe('10 bis 11 Uhr');
+    expect(slide.lines).toEqual(['11 Bestellungen']);
+    expect(slide.bars!.length).toBe(24);
+    expect(slide.bars!.filter(b => b.highlight).map(b => b.value)).toEqual([11]);
+    // a label for every hour would not be readable
+    expect(slide.bars!.map(b => b.label).filter(Boolean)).toEqual(['0', '6', '12', '18']);
+  });
+
+  it('wraps the last hour of the day around midnight', () => {
+    const slides = buildWrapSlides(wrapFixture({ orders_per_hour: hours({ 23: 2 }) }));
+    expect(find(slides, 'hours').headline).toBe('23 bis 0 Uhr');
+  });
+
+  it('leaves the time of day out if no order has one', () => {
+    const slides = buildWrapSlides(wrapFixture({ orders_per_hour: hours({}) }));
+    expect(ids(slides)).not.toContain('hours');
   });
 
   it('shows the change against the previous year', () => {

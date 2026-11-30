@@ -109,6 +109,7 @@ function ownSlides(wrap: WrapResponseDTO): Draft[] {
     },
     ...orderSlides(own),
     ...timeSlides(own),
+    ...hourSlide(own),
     ...moneySlides(own),
     ...sourceSlides(own),
     ...processSlides(own),
@@ -172,6 +173,25 @@ function timeSlides(own: WrapOwnDTO): Draft[] {
       headline: WEEKDAYS[weekday],
       lines: [formatOrders(own.orders_per_weekday[weekday])],
       bars: bars(own.orders_per_weekday, WEEKDAYS, 2),
+    },
+  ];
+}
+
+function hourSlide(own: WrapOwnDTO): Draft[] {
+  const hour = peak(own.orders_per_hour);
+  const count = own.orders_per_hour[hour];
+  if (count === 0) return [];
+  return [
+    {
+      id: 'hours',
+      title: 'Deine liebste Bestellzeit',
+      headline: `${hour} bis ${(hour + 1) % 24} Uhr`,
+      lines: [formatOrders(count)],
+      bars: own.orders_per_hour.map((value, i) => ({
+        label: i % 6 === 0 ? String(i) : '',
+        value,
+        highlight: i === hour,
+      })),
     },
   ];
 }

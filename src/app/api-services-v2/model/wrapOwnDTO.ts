@@ -22,6 +22,7 @@ export interface WrapOwnDTO {
     item_quantity: number;
     orders_per_month: Array<number>;
     orders_per_weekday: Array<number>;
+    orders_per_hour: Array<number>;
     volume: Array<WrapMoneyDTO>;
     first_order: WrapFirstOrderDTO | null;
     top_suppliers: Array<WrapRankedDTO>;

@@ -20,6 +20,7 @@ export function wrapFixture(
       position_count: 60,
       item_quantity: 480,
       orders_per_month: [1, 2, 6, 2, 2, 1, 0, 3, 2, 2, 2, 1],
+      orders_per_hour: hours({ 8: 4, 10: 11, 14: 9 }),
       orders_per_weekday: [8, 5, 4, 4, 3, 0, 0],
       volume: [
         { currency: 'EUR', amount: 14320.5 },
@@ -79,6 +80,10 @@ export function rankingsFixture(rankings: Partial<WrapRankingsDTO> = {}): WrapRa
     items: [{ name: 'Kabel', count: 12 }],
     ...rankings,
   };
+}
+
+export function hours(counts: Record<number, number>): number[] {
+  return Array.from({ length: 24 }, (_, hour) => counts[hour] ?? 0);
 }
 
 /** The third person is always the current user. */

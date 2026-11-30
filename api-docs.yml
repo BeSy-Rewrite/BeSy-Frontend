@@ -1696,6 +1696,7 @@ components:
         - item_quantity
         - orders_per_month
         - orders_per_weekday
+        - orders_per_hour
         - volume
         - first_order
         - top_suppliers
@@ -1733,6 +1734,11 @@ components:
             type: integer
             format: int64
         orders_per_weekday:
+          type: array
+          items:
+            type: integer
+            format: int64
+        orders_per_hour:
           type: array
           items:
             type: integer
