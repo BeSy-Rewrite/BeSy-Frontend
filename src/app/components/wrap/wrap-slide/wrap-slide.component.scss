@@ -148,15 +148,28 @@ ol {
   gap: 4%;
   height: calc(8rem * var(--unit));
   margin-top: calc(0.5rem * var(--unit));
+
+  &.dense {
+    gap: 1%;
+  }
 }
 
 .bar {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
   text-align: center;
   font-size: calc(0.8rem * var(--unit));
+}
+
+// a label may be wider than its bar, and bars without a label still need its height
+.bar span {
+  display: flex;
+  justify-content: center;
+  height: 1.4em;
+  white-space: nowrap;
 }
 
 .column {

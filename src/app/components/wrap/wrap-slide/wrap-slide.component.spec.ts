@@ -67,6 +67,21 @@ describe('WrapSlideComponent', () => {
     expect(rest.scrollHeight).toBeLessThanOrEqual(rest.clientHeight + 1);
   });
 
+  for (const id of ['weekdays', 'months', 'hours']) {
+    it(`draws all bars of ${id} equally wide and on the same baseline`, () => {
+      const element = show(id);
+      element.style.width = '320px';
+      fixture.detectChanges();
+      const columns = Array.from(element.querySelectorAll('.column')).map(c =>
+        c.getBoundingClientRect()
+      );
+      const widths = columns.map(c => Math.round(c.width));
+      expect(Math.min(...widths)).toBeGreaterThanOrEqual(3);
+      expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
+      expect(new Set(columns.map(c => Math.round(c.bottom))).size).toBe(1);
+    });
+  }
+
   it('marks the own row', () => {
     expect(show('rank-orders').querySelector('.me .name')!.textContent!.trim()).toBe('Dana Demo');
   });

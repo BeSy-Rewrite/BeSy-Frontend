@@ -19,7 +19,12 @@
   }
 
   @if (slide().bars; as bars) {
-    <div class="bars" role="img" [attr.aria-label]="'Verteilung, am höchsten: ' + slide().headline">
+    <div
+      class="bars"
+      [class.dense]="bars.length > 12"
+      role="img"
+      [attr.aria-label]="'Verteilung, am höchsten: ' + slide().headline"
+    >
       @for (bar of bars; track $index) {
         <div class="bar" [class.highlight]="bar.highlight">
           <div class="column">
