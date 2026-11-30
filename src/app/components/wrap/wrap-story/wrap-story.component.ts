@@ -12,10 +12,8 @@ import {
   signal,
 } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { AuthenticationService } from '../../../services/authentication.service';
 import { WrapMusicService } from '../../../services/wrap-music.service';
-import { WrapShareService } from '../../../services/wrap-share.service';
-import { shareWrapSlide } from '../wrap-share-feedback';
+import { WrapShareDialogComponent } from '../wrap-share-dialog/wrap-share-dialog.component';
 import { WrapSlideComponent } from '../wrap-slide/wrap-slide.component';
 import { WrapSlide } from '../wrap-slides';
 
@@ -27,7 +25,7 @@ export const SLIDE_DURATION_MS = 8000;
 /** Full screen presentation that plays the slides one after the other. */
 @Component({
   selector: 'app-wrap-story',
-  imports: [A11yModule, MatIconModule, WrapSlideComponent],
+  imports: [A11yModule, MatIconModule, WrapShareDialogComponent, WrapSlideComponent],
   templateUrl: './wrap-story.component.html',
   styleUrl: './wrap-story.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -40,8 +38,8 @@ export class WrapStoryComponent implements OnInit {
 
   readonly index = signal(0);
   readonly paused = signal(false);
-  /** Snack bars would be hidden behind the presentation. */
-  protected readonly message = signal<string | undefined>(undefined);
+  /** Slide in the share dialog. The presentation waits while it is open. */
+  protected readonly sharing = signal<WrapSlide | undefined>(undefined);
   protected readonly elapsed = signal(0);
   protected readonly slide = computed(() => this.slides()[this.index()]);
   protected readonly isLast = computed(() => this.index() === this.slides().length - 1);
@@ -51,8 +49,6 @@ export class WrapStoryComponent implements OnInit {
   );
 
   protected readonly music = inject(WrapMusicService);
-  private readonly auth = inject(AuthenticationService);
-  private readonly shareService = inject(WrapShareService);
   private readonly document = inject(DOCUMENT);
 
   private timer?: ReturnType<typeof setInterval>;
@@ -81,20 +77,14 @@ export class WrapStoryComponent implements OnInit {
     if (target < 0 || target >= this.slides().length) return;
     this.index.set(target);
     this.elapsed.set(0);
-    this.message.set(undefined);
   }
 
   protected togglePause(): void {
     this.paused.update(paused => !paused);
   }
 
-  protected async share(): Promise<void> {
-    this.paused.set(true);
-    const sharedBy = this.auth.getUsername();
-    this.message.set(await shareWrapSlide(this.shareService, this.slide(), this.year(), sharedBy));
-  }
-
   protected onKey(event: KeyboardEvent): void {
+    if (this.sharing()) return;
     switch (event.key) {
       case 'ArrowRight':
         return this.go(1);
@@ -111,7 +101,7 @@ export class WrapStoryComponent implements OnInit {
   }
 
   private tick(): void {
-    if (this.paused() || this.document.hidden) return;
+    if (this.paused() || this.sharing() || this.document.hidden) return;
     if (this.elapsed() < SLIDE_DURATION_MS) this.elapsed.update(elapsed => elapsed + TICK_MS);
     else this.go(1);
   }

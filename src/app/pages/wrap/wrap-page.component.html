@@ -54,7 +54,7 @@
             @for (slide of section.slides; track slide.id) {
               <div class="card" [class]="slide.tone">
                 <app-wrap-slide [slide]="slide" />
-                <button type="button" aria-label="Als Bild teilen" (click)="share(slide)">
+                <button type="button" aria-label="Als Bild teilen" (click)="sharing.set(slide)">
                   <mat-icon>share</mat-icon>
                   Teilen
                 </button>
@@ -66,3 +66,7 @@
     }
   }
 </div>
+
+@if (sharing(); as slide) {
+  <app-wrap-share-dialog [slide]="slide" [year]="wrap()!.year" (closed)="sharing.set(undefined)" />
+}

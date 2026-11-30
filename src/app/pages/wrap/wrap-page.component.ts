@@ -11,24 +11,27 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { catchError, forkJoin, of, Subject, switchMap } from 'rxjs';
 import { WrapResponseDTO } from '../../api-services-v2';
-import { shareWrapSlide } from '../../components/wrap/wrap-share-feedback';
+import { WrapShareDialogComponent } from '../../components/wrap/wrap-share-dialog/wrap-share-dialog.component';
 import { WrapSlideComponent } from '../../components/wrap/wrap-slide/wrap-slide.component';
 import { buildWrapSlides, WrapSlide } from '../../components/wrap/wrap-slides';
 import { WrapStoryComponent } from '../../components/wrap/wrap-story/wrap-story.component';
-import { AuthenticationService } from '../../services/authentication.service';
 import { WrapMusicService } from '../../services/wrap-music.service';
-import { WrapShareService } from '../../services/wrap-share.service';
 import { WrapWrapperService } from '../../services/wrapper-services/wrap-wrapper.service';
 
 type PageState = 'loading' | 'ready' | 'empty' | 'error';
 
 @Component({
   selector: 'app-wrap-page',
-  imports: [MatIconModule, MatProgressBarModule, WrapSlideComponent, WrapStoryComponent],
+  imports: [
+    MatIconModule,
+    MatProgressBarModule,
+    WrapShareDialogComponent,
+    WrapSlideComponent,
+    WrapStoryComponent,
+  ],
   templateUrl: './wrap-page.component.html',
   styleUrl: './wrap-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,6 +45,7 @@ export class WrapPageComponent implements OnInit {
   protected readonly year = signal<number | undefined>(undefined);
   protected readonly wrap = signal<WrapResponseDTO | undefined>(undefined);
   protected readonly playing = signal(false);
+  protected readonly sharing = signal<WrapSlide | undefined>(undefined);
 
   protected readonly slides = computed(() => {
     const wrap = this.wrap();
@@ -55,12 +59,9 @@ export class WrapPageComponent implements OnInit {
     ].filter(section => section.slides.length > 0);
   });
 
-  private readonly auth = inject(AuthenticationService);
   private readonly music = inject(WrapMusicService);
   private readonly router = inject(Router);
   private readonly wraps = inject(WrapWrapperService);
-  private readonly shareService = inject(WrapShareService);
-  private readonly snackBar = inject(MatSnackBar);
   private readonly requestedYear = new Subject<number>();
 
   constructor() {
@@ -104,16 +105,6 @@ export class WrapPageComponent implements OnInit {
     this.year.set(year);
     this.state.set('loading');
     this.requestedYear.next(year);
-  }
-
-  protected async share(slide: WrapSlide): Promise<void> {
-    const message = await shareWrapSlide(
-      this.shareService,
-      slide,
-      this.wrap()!.year,
-      this.auth.getUsername()
-    );
-    if (message) this.snackBar.open(message, 'Schließen', { duration: 5000 });
   }
 
   private autostart(year: number, seen: boolean): void {

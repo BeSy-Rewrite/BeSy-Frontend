@@ -20,8 +20,6 @@ import {
 } from './wrap-share-canvas';
 import { drawBars, drawMatrix } from './wrap-share-charts';
 
-export type WrapShareResult = 'shared' | 'downloaded' | 'cancelled';
-
 const BACKGROUNDS: Record<WrapTone, string> = {
   navy: '#193058',
   red: '#b6163d',
@@ -34,7 +32,7 @@ const CONTENT_WIDTH = SLIP.width - 2 * PADDING;
 const PLACE_RING = { x: SLIP.x + SLIP.width - 136, y: SLIP.y + 136, radius: 91 };
 const PLACE_RING_BOTTOM = PLACE_RING.y + PLACE_RING.radius + 20;
 const LOGO = { x: SLIP.x, y: SLIP_BOTTOM + 20, size: 120 };
-/** The browser only lets us share shortly after the click, so it must not wait any longer. */
+/** Rather an image without logo than a dialog that keeps the user waiting. */
 const LOGO_TIMEOUT_MS = 1000;
 
 export const WRAP_LOGO_LOADER = new InjectionToken<() => Promise<CanvasImageSource>>(
@@ -56,7 +54,7 @@ const COLUMN_GAP = 40;
 const PLACE_WIDTH = 55;
 const NAME_GAP = 20;
 
-/** Turns a slide into an image and hands it to the share sheet of the operating system. */
+/** Turns a slide into an image that can be copied, saved or handed to the share sheet of the operating system. */
 @Injectable({ providedIn: 'root' })
 export class WrapShareService {
   private readonly loadLogo = inject(WRAP_LOGO_LOADER);
@@ -64,24 +62,55 @@ export class WrapShareService {
   private readonly logo = this.preloadLogo();
 
   /** @param sharedBy name printed on the image, so that everyone knows who it comes from */
-  async share(
-    slide: WrapSlide,
-    year: number,
-    sharedBy: string | undefined
-  ): Promise<WrapShareResult> {
-    const file = await this.toFile(slide, year, sharedBy);
-    if (navigator.canShare?.({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file], title: `BeSy Rückblick ${year}` });
-        return 'shared';
-      } catch (error) {
-        // closed by the user, or still open from a previous click
-        const name = (error as DOMException)?.name;
-        if (name === 'AbortError' || name === 'InvalidStateError') return 'cancelled';
-      }
+  async createImage(slide: WrapSlide, year: number, sharedBy: string | undefined): Promise<File> {
+    const timeout = new Promise<undefined>(resolve => setTimeout(resolve, LOGO_TIMEOUT_MS));
+    const logo = await Promise.race([this.logo, timeout]);
+    const canvas = this.render(slide, year, sharedBy, logo);
+    const blob = await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob(b => (b ? resolve(b) : reject(new Error('Image encoding failed'))), 'image/png')
+    );
+    return new File([blob], `besy-rueckblick-${year}-${slide.id}.png`, { type: 'image/png' });
+  }
+
+  canCopy(): boolean {
+    return !!navigator.clipboard?.write && 'ClipboardItem' in globalThis;
+  }
+
+  /**
+   * Puts the image itself on the clipboard. The share sheet of Windows copies a file instead, which chat programs
+   * do not accept when pasting.
+   */
+  async copy(file: File): Promise<boolean> {
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ [file.type]: file })]);
+      return true;
+    } catch {
+      return false;
     }
-    this.download(file);
-    return 'downloaded';
+  }
+
+  save(file: File): void {
+    const url = URL.createObjectURL(file);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = file.name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  }
+
+  canShare(file: File): boolean {
+    return navigator.canShare?.({ files: [file] }) ?? false;
+  }
+
+  /** @returns whether the share sheet could be opened, even if the user then closed it */
+  async share(file: File, year: number): Promise<boolean> {
+    try {
+      await navigator.share({ files: [file], title: `BeSy Rückblick ${year}` });
+      return true;
+    } catch (error) {
+      // closed by the user, or still open from a previous click
+      return ['AbortError', 'InvalidStateError'].includes((error as DOMException)?.name);
+    }
   }
 
   render(
@@ -123,29 +152,6 @@ export class WrapShareService {
     } catch {
       return undefined;
     }
-  }
-
-  private async toFile(
-    slide: WrapSlide,
-    year: number,
-    sharedBy: string | undefined
-  ): Promise<File> {
-    const timeout = new Promise<undefined>(resolve => setTimeout(resolve, LOGO_TIMEOUT_MS));
-    const logo = await Promise.race([this.logo, timeout]);
-    const canvas = this.render(slide, year, sharedBy, logo);
-    const blob = await new Promise<Blob>((resolve, reject) =>
-      canvas.toBlob(b => (b ? resolve(b) : reject(new Error('Image encoding failed'))), 'image/png')
-    );
-    return new File([blob], `besy-rueckblick-${year}-${slide.id}.png`, { type: 'image/png' });
-  }
-
-  private download(file: File): void {
-    const url = URL.createObjectURL(file);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = file.name;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
   }
 
   private drawSlip(ctx: CanvasRenderingContext2D, background: string): void {

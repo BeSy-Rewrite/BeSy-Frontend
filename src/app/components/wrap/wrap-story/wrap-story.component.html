@@ -52,8 +52,6 @@
     }
   </div>
 
-  <p class="message" role="status">{{ message() }}</p>
-
   <div class="footer">
     <button type="button" aria-label="Vorherige Folie" [disabled]="index() === 0" (click)="go(-1)">
       <mat-icon>chevron_left</mat-icon>
@@ -64,7 +62,12 @@
       </button>
     }
     @if (slide().shareable) {
-      <button type="button" class="wide" aria-label="Als Bild teilen" (click)="share()">
+      <button
+        type="button"
+        class="wide"
+        aria-label="Als Bild teilen"
+        (click)="sharing.set(slide())"
+      >
         <mat-icon>share</mat-icon>
         Teilen
       </button>
@@ -77,3 +80,7 @@
     </button>
   </div>
 </div>
+
+@if (sharing(); as shared) {
+  <app-wrap-share-dialog [slide]="shared" [year]="year()" (closed)="sharing.set(undefined)" />
+}

@@ -12,11 +12,11 @@ import { WrapPageComponent } from './wrap-page.component';
 describe('WrapPageComponent', () => {
   let wraps: jasmine.SpyObj<WrapWrapperService>;
   let fixture: ComponentFixture<WrapPageComponent>;
-  let share: jasmine.Spy;
+  let createImage: jasmine.Spy;
   let music: { audible: any; autoplay: jasmine.Spy; stop: jasmine.Spy; toggle: jasmine.Spy };
 
   beforeEach(() => {
-    share = jasmine.createSpy('share').and.resolveTo('shared');
+    createImage = jasmine.createSpy('createImage').and.resolveTo(new File([], 'x.png'));
     music = {
       audible: signal(false),
       autoplay: jasmine.createSpy('autoplay'),
@@ -39,7 +39,10 @@ describe('WrapPageComponent', () => {
         provideRouter([]),
         { provide: WrapWrapperService, useValue: wraps },
         { provide: WrapMusicService, useValue: music },
-        { provide: WrapShareService, useValue: { share } },
+        {
+          provide: WrapShareService,
+          useValue: { createImage, canCopy: () => true, canShare: () => true },
+        },
         { provide: AuthenticationService, useValue: { getUsername: () => 'Dana Demo' } },
       ],
     });
@@ -97,10 +100,15 @@ describe('WrapPageComponent', () => {
     expect(music.stop).toHaveBeenCalled();
   });
 
-  it('shares in the name of the user', () => {
-    const button = open().querySelector('button[aria-label="Als Bild teilen"]');
-    (button as HTMLButtonElement).click();
-    expect(share.calls.mostRecent().args[2]).toBe('Dana Demo');
+  it('opens the share dialog for the statistic', () => {
+    const element = open();
+    (element.querySelector('button[aria-label="Als Bild teilen"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(element.querySelector('app-wrap-share-dialog')).not.toBeNull();
+    expect(createImage.calls.mostRecent().args[1]).toBe(2025);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(element.querySelector('app-wrap-share-dialog')).toBeNull();
   });
 
   it('can replay the presentation', () => {
