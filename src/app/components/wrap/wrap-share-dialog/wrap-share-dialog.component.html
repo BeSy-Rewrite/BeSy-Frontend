@@ -1,0 +1,47 @@
+<div class="backdrop" (click)="closed.emit()">
+  <div
+    class="panel"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="wrap-share-title"
+    cdkTrapFocus
+    cdkTrapFocusAutoCapture
+    (click)="$event.stopPropagation()"
+  >
+    <div class="title">
+      <h2 id="wrap-share-title">Bild teilen</h2>
+      <button type="button" class="icon" aria-label="Schließen" (click)="closed.emit()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    @if (preview(); as url) {
+      <img [src]="url" [alt]="'Vorschau: ' + slide().title" />
+    } @else if (!message()) {
+      <mat-progress-bar mode="indeterminate" aria-label="Bild wird erstellt" />
+    }
+
+    @if (file(); as image) {
+      <div class="actions">
+        @if (service.canCopy()) {
+          <button type="button" class="primary" (click)="copy(image)">
+            <mat-icon>content_copy</mat-icon>
+            Bild kopieren
+          </button>
+        }
+        <button type="button" (click)="save(image)">
+          <mat-icon>download</mat-icon>
+          Speichern
+        </button>
+        @if (canShare()) {
+          <button type="button" (click)="share(image)">
+            <mat-icon>share</mat-icon>
+            Teilen …
+          </button>
+        }
+      </div>
+    }
+
+    <p role="status">{{ message() }}</p>
+  </div>
+</div>

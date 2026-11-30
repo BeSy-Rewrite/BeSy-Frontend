@@ -1,4 +1,5 @@
 import {
+  OrderStatus,
   WrapActivityDTO,
   WrapOpenDTO,
   WrapOwnDTO,
@@ -9,6 +10,7 @@ import {
   WrapResponseDTO,
   WrapUsageDTO,
 } from '../../api-services-v2';
+import { STATE_DISPLAY_NAMES } from '../../display-name-mappings/status-names';
 import {
   formatCount,
   formatDate,
@@ -109,8 +111,30 @@ const SHORT_REASONS = [
   'Vorzugsliste',
   'Sonstiges',
 ];
+const STATUSES: OrderStatus[] = [
+  OrderStatus.IN_PROGRESS,
+  OrderStatus.COMPLETED,
+  OrderStatus.APPROVALS_RECEIVED,
+  OrderStatus.DEKAN_PENDING,
+  OrderStatus.APPROVED,
+  OrderStatus.REJECTED,
+  OrderStatus.SENT,
+  OrderStatus.SETTLED,
+  OrderStatus.ARCHIVED,
+];
+const SHORT_STATUSES = [
+  'Bearbeitung',
+  'Fertig',
+  'Erhalten',
+  'Angefordert',
+  'Genehmigt',
+  'Abgelehnt',
+  'Abgesendet',
+  'Abgeschl.',
+  'Archiviert',
+];
 /** Statistics of a single moment, a comparison with another year would not mean anything. */
-const NOT_COMPARABLE = ['intro', 'first', 'open-oldest', 'previous', 'saved-filters'];
+const NOT_COMPARABLE = ['intro', 'first', 'open-oldest', 'previous', 'saved-filters', 'statuses'];
 const OFFICE_HOURS = { first: 7, last: 18 };
 const MS_PER_HOUR = 3_600_000;
 const TONES: WrapTone[] = ['navy', 'red', 'sky', 'sand'];
@@ -160,6 +184,7 @@ function ownSlides(wrap: WrapResponseDTO): Draft[] {
     ...sourceSlides(own),
     ...processSlides(own),
     ...openSlides(wrap.open),
+    ...statusSlide(wrap),
     ...activitySlides(wrap),
     ...usageSlides(wrap.usage),
     ...previousSlide(wrap),
@@ -469,6 +494,23 @@ function openSlides(open: WrapOpenDTO): Draft[] {
   return slides;
 }
 
+function statusSlide({ activity, own }: WrapResponseDTO): Draft[] {
+  const statuses = activity.statuses
+    .map((count, i) => ({ name: STATE_DISPLAY_NAMES.get(STATUSES[i]) ?? STATUSES[i], count }))
+    .filter(status => status.count > 0)
+    .sort((a, b) => b.count - a.count);
+  if (statuses.length === 0) return [];
+  return [
+    {
+      id: 'statuses',
+      title: 'So steht es gerade um die Bestellungen',
+      headline: statuses[0].name,
+      lines: [`${formatNumber(statuses[0].count)} von ${formatOrders(own.order_count)}.`],
+      list: list(statuses, formatNumber),
+    },
+  ];
+}
+
 function activitySlides({ activity, own, rankings }: WrapResponseDTO): Draft[] {
   const slides: Draft[] = [];
   if (activity.recipients.length > 0) {
@@ -627,6 +669,7 @@ function rankingSlides(wrap: WrapResponseDTO): Draft[] {
       formatChanges
     ),
     ...peopleSlide('rank-insy', 'Meiste Exporte zu InSy', rankings.insy, formatOrders),
+    ...statusMatrixSlide(rankings),
     ...matrixSlide('rank-approvals', 'Meiste Freigaben', rankings.approvals, APPROVALS),
     ...matrixSlide(
       'rank-reasons',
@@ -712,6 +755,31 @@ function matrixSlide(
       matrix: {
         columns,
         rows: people.map(({ name, counts, me }) => ({ label: name, cells: counts, me })),
+      },
+    },
+  ];
+}
+
+/** No place here, having many orders in a status is not an achievement. */
+function statusMatrixSlide({ statuses }: WrapRankingsDTO): Draft[] {
+  if (statuses.length === 0) return [];
+  const used = STATUSES.map((_, i) => i).filter(i => statuses.some(p => p.counts[i] > 0));
+  const average = (i: number) =>
+    Math.round((sum(statuses.map(p => p.counts[i])) / statuses.length) * 10) / 10;
+  return [
+    {
+      id: 'rank-statuses',
+      title: 'Wie es gerade um alle Bestellungen steht',
+      matrix: {
+        columns: used.map(i => SHORT_STATUSES[i]),
+        rows: [
+          ...statuses.map(({ name, counts, me }) => ({
+            label: name,
+            cells: used.map(i => counts[i]),
+            me,
+          })),
+          { label: 'Ø alle', cells: used.map(average), me: false },
+        ],
       },
     },
   ];

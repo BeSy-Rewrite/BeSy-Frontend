@@ -29,6 +29,8 @@ describe('WrapShareService', () => {
   let share: jasmine.Spy;
   let canShare: jasmine.Spy;
   let download: jasmine.Spy;
+  let write: jasmine.Spy;
+  let clipboard: { write: jasmine.Spy } | undefined;
   let loadLogo: jasmine.Spy;
 
   beforeEach(() => {
@@ -39,41 +41,79 @@ describe('WrapShareService', () => {
     service = TestBed.inject(WrapShareService);
     share = jasmine.createSpy('share').and.resolveTo();
     canShare = jasmine.createSpy('canShare').and.returnValue(true);
-    spyOnProperty(globalThis, 'navigator').and.returnValue({ share, canShare } as any);
+    write = jasmine.createSpy('write').and.resolveTo();
+    clipboard = { write };
+    spyOnProperty(globalThis, 'navigator').and.callFake(
+      () => ({ share, canShare, clipboard }) as any
+    );
     download = spyOn(HTMLAnchorElement.prototype, 'click');
   });
 
-  it('hands a png of the slide to the share sheet', async () => {
-    expect(await service.share(slide, 2025, 'Dana Demo')).toBe('shared');
-    const file: File = share.calls.mostRecent().args[0].files[0];
+  const image = () => service.createImage(slide, 2025, 'Dana Demo');
+
+  it('creates a png of the slide', async () => {
+    const file = await image();
     expect(file.type).toBe('image/png');
     expect(file.name).toBe('besy-rueckblick-2025-orders.png');
     const bitmap = await createImageBitmap(file);
     expect([bitmap.width, bitmap.height]).toEqual([1080, 1350]);
-    expect(download).not.toHaveBeenCalled();
   });
 
-  it('downloads the image where files cannot be shared', async () => {
+  it('saves the image as a file', async () => {
+    const file = await image();
+    let saved = '';
+    download.and.callFake(function (this: HTMLAnchorElement) {
+      saved = this.download;
+    });
+    service.save(file);
+    expect(saved).toBe('besy-rueckblick-2025-orders.png');
+  });
+
+  // chat programs such as Webex accept a pasted image, but not a pasted file
+  it('copies the image itself and not a file', async () => {
+    const file = await image();
+    expect(await service.copy(file)).toBeTrue();
+    const [item]: ClipboardItem[] = write.calls.mostRecent().args[0];
+    expect(item.types).toEqual(['image/png']);
+    const copied = await createImageBitmap(await item.getType('image/png'));
+    expect([copied.width, copied.height]).toEqual([1080, 1350]);
+  });
+
+  it('reports that copying failed', async () => {
+    write.and.rejectWith(new DOMException('no', 'NotAllowedError'));
+    expect(await service.copy(await image())).toBeFalse();
+  });
+
+  it('knows whether the browser can copy images', () => {
+    expect(service.canCopy()).toBeTrue();
+    clipboard = undefined;
+    expect(service.canCopy()).toBeFalse();
+  });
+
+  it('knows whether the browser can share files', async () => {
+    const file = await image();
+    expect(service.canShare(file)).toBeTrue();
     canShare.and.returnValue(false);
-    expect(await service.share(slide, 2025, 'Dana Demo')).toBe('downloaded');
-    expect(share).not.toHaveBeenCalled();
-    expect(download).toHaveBeenCalledTimes(1);
+    expect(service.canShare(file)).toBeFalse();
   });
 
-  it('downloads the image if sharing fails', async () => {
-    share.and.rejectWith(new DOMException('no', 'NotAllowedError'));
-    expect(await service.share(slide, 2025, 'Dana Demo')).toBe('downloaded');
-  });
-
-  it('does not download anything if the user closes the share sheet', async () => {
-    share.and.rejectWith(new DOMException('closed', 'AbortError'));
-    expect(await service.share(slide, 2025, 'Dana Demo')).toBe('cancelled');
+  it('hands the image to the share sheet', async () => {
+    const file = await image();
+    expect(await service.share(file, 2025)).toBeTrue();
+    expect(share.calls.mostRecent().args[0].files).toEqual([file]);
     expect(download).not.toHaveBeenCalled();
   });
 
-  it('does not download anything while a share sheet is still open', async () => {
-    share.and.rejectWith(new DOMException('open', 'InvalidStateError'));
-    expect(await service.share(slide, 2025, 'Dana Demo')).toBe('cancelled');
+  for (const name of ['AbortError', 'InvalidStateError']) {
+    it(`does not take ${name} for a failure`, async () => {
+      share.and.rejectWith(new DOMException('closed or still open', name));
+      expect(await service.share(await image(), 2025)).toBeTrue();
+    });
+  }
+
+  it('reports that sharing failed', async () => {
+    share.and.rejectWith(new DOMException('no', 'NotAllowedError'));
+    expect(await service.share(await image(), 2025)).toBeFalse();
     expect(download).not.toHaveBeenCalled();
   });
 
@@ -186,8 +226,8 @@ describe('WrapShareService', () => {
     return logo;
   }
 
-  async function sharedImage(): Promise<HTMLCanvasElement> {
-    const bitmap = await createImageBitmap(share.calls.mostRecent().args[0].files[0]);
+  async function canvasOf(file: File): Promise<HTMLCanvasElement> {
+    const bitmap = await createImageBitmap(file);
     const canvas = document.createElement('canvas');
     canvas.width = bitmap.width;
     canvas.height = bitmap.height;
@@ -323,32 +363,32 @@ describe('WrapShareService', () => {
   describe('logo', () => {
     it('is loaded ahead of the click and only once', async () => {
       expect(loadLogo).toHaveBeenCalledTimes(1);
-      await service.share(slide, 2025, 'Dana Demo');
-      await service.share(slide, 2025, 'Dana Demo');
+      await image();
+      await image();
       expect(loadLogo).toHaveBeenCalledTimes(1);
     });
 
     it('is on the shared image, below the slip', async () => {
-      await service.share(slide, 2025, 'Dana Demo');
-      const box = logoBox(await sharedImage())!;
+      const box = logoBox(await canvasOf(await image()))!;
       expect(box).toBeDefined();
       expect(box.top).toBeGreaterThan(SLIP.bottom);
       expect(box.bottom).toBeLessThan(1350);
       expect(box.left).toBeGreaterThanOrEqual(SLIP.left);
     });
 
-    it('delays sharing until it is loaded', async () => {
+    it('delays the image until it is loaded', async () => {
       let finish!: (logo: HTMLCanvasElement) => void;
       loadLogo.and.returnValue(new Promise(resolve => (finish = resolve)));
       TestBed.resetTestingModule().configureTestingModule({
         providers: [{ provide: WRAP_LOGO_LOADER, useFactory: () => loadLogo }],
       });
-      const result = TestBed.inject(WrapShareService).share(slide, 2025, 'Dana Demo');
+      let done = false;
+      const result = TestBed.inject(WrapShareService).createImage(slide, 2025, 'Dana Demo');
+      void result.then(() => (done = true));
       await new Promise(resolve => setTimeout(resolve, 150));
-      expect(share).not.toHaveBeenCalled();
+      expect(done).toBeFalse();
       finish(pinkLogo());
-      expect(await result).toBe('shared');
-      expect(logoBox(await sharedImage())).toBeDefined();
+      expect(logoBox(await canvasOf(await result))).toBeDefined();
     });
 
     const failures: [string, () => Promise<never>][] = [
@@ -368,8 +408,7 @@ describe('WrapShareService', () => {
           providers: [{ provide: WRAP_LOGO_LOADER, useFactory: () => loadLogo }],
         });
         service = TestBed.inject(WrapShareService);
-        expect(await service.share(slide, 2025, 'Dana Demo')).toBe('shared');
-        expect(logoBox(await sharedImage())).toBeUndefined();
+        expect(logoBox(await canvasOf(await image()))).toBeUndefined();
       });
     }
 

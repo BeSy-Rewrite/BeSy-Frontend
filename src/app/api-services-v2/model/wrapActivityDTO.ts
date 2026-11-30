@@ -18,6 +18,7 @@ export interface WrapActivityDTO {
     approvals: Array<number>;
     reasons: Array<number>;
     insy_order_count: number;
+    statuses: Array<number>;
     recipients: Array<WrapRankedDTO>;
 }
 

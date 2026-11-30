@@ -109,6 +109,7 @@ export function activityFixture(activity: Partial<WrapActivityDTO> = {}): WrapAc
     approvals: [4, 0, 1, 0, 0, 2],
     reasons: [10, 5, 0, 0, 0, 1],
     insy_order_count: 6,
+    statuses: [2, 0, 0, 1, 0, 0, 3, 18, 0],
     recipients: [
       { name: 'Prof. Muster', count: 8 },
       { name: 'Labor Team', count: 3 },
@@ -136,6 +137,10 @@ export function rankingsFixture(rankings: Partial<WrapRankingsDTO> = {}): WrapRa
       { name: 'Kollege 1', counts: [5, 5, 0, 0, 0, 2], me: false },
       { name: 'Dana Demo', counts: [4, 0, 1, 0, 0, 2], me: true },
       { name: 'Kollege 2', counts: [0, 0, 0, 1, 0, 0], me: false },
+    ],
+    statuses: [
+      { name: 'Kollege 1', counts: [4, 0, 0, 0, 2, 0, 0, 10, 0], me: false },
+      { name: 'Dana Demo', counts: [2, 0, 0, 1, 0, 0, 3, 18, 0], me: true },
     ],
     reasons: [
       { name: 'Dana Demo', counts: [10, 5, 0, 0, 0, 1], me: true },

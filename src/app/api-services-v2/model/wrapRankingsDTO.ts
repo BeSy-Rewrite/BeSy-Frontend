@@ -23,6 +23,7 @@ export interface WrapRankingsDTO {
     insy: Array<WrapRankedPersonDTO>;
     approvals: Array<WrapPersonCountsDTO>;
     reasons: Array<WrapPersonCountsDTO>;
+    statuses: Array<WrapPersonCountsDTO>;
     participant_count: number;
     order_count: number;
     orders_per_month: Array<number>;

@@ -20,7 +20,7 @@ describe('WrapStoryComponent', () => {
   let story: WrapStoryComponent;
   let closed: number;
   let music: { audible: any; autoplay: jasmine.Spy; toggle: jasmine.Spy; stop: jasmine.Spy };
-  let share: jasmine.Spy;
+  let createImage: jasmine.Spy;
 
   beforeEach(() => {
     closed = 0;
@@ -30,13 +30,16 @@ describe('WrapStoryComponent', () => {
       toggle: jasmine.createSpy('toggle'),
       stop: jasmine.createSpy('stop'),
     };
-    share = jasmine.createSpy('share').and.resolveTo('shared');
+    createImage = jasmine.createSpy('createImage').and.resolveTo(new File([], 'x.png'));
     TestBed.configureTestingModule({
       imports: [WrapStoryComponent],
       providers: [
         provideRouter([]),
         { provide: WrapMusicService, useValue: music },
-        { provide: WrapShareService, useValue: { share } },
+        {
+          provide: WrapShareService,
+          useValue: { createImage, canCopy: () => true, canShare: () => true },
+        },
         { provide: AuthenticationService, useValue: { getUsername: () => 'Dana Demo' } },
       ],
     });
@@ -174,21 +177,6 @@ describe('WrapStoryComponent', () => {
     discardPeriodicTasks();
   }));
 
-  it('clears the message when jumping', fakeAsync(() => {
-    share.and.resolveTo('downloaded');
-    open();
-    press('ArrowRight');
-    fixture.detectChanges();
-    button('Als Bild teilen').click();
-    tick();
-    fixture.detectChanges();
-    expect(element('.message').textContent).not.toBe('');
-    segments()[0].click();
-    fixture.detectChanges();
-    expect(element('.message').textContent).toBe('');
-    discardPeriodicTasks();
-  }));
-
   it('marks the current part of the progress bar and makes it the only tab stop there', fakeAsync(() => {
     open();
     segments()[1].click();
@@ -279,29 +267,55 @@ describe('WrapStoryComponent', () => {
     switched.forEach((color, i) => expect(color).not.toBe(sky[i]));
   });
 
-  it('pauses and shares the current slide', fakeAsync(() => {
+  const dialog = () => fixture.nativeElement.querySelector('app-wrap-share-dialog');
+
+  function openDialog(): void {
     open();
     press('ArrowRight');
     fixture.detectChanges();
     button('Als Bild teilen').click();
     tick();
-    expect(share).toHaveBeenCalledWith(slides[1], 2025, 'Dana Demo');
-    expect(story.paused()).toBeTrue();
+    fixture.detectChanges();
+  }
+
+  it('opens the share dialog for the current slide and waits meanwhile', fakeAsync(() => {
+    openDialog();
+    expect(createImage).toHaveBeenCalledWith(slides[1], 2025, 'Dana Demo');
+    tick(SLIDE_DURATION_MS * 2);
+    expect(story.index()).toBe(1);
     discardPeriodicTasks();
   }));
 
-  it('says inside the presentation that the image was downloaded', fakeAsync(() => {
-    share.and.resolveTo('downloaded');
+  it('leaves the keys to the open share dialog', fakeAsync(() => {
+    openDialog();
+    press('ArrowRight');
+    press(' ');
+    expect(story.index()).toBe(1);
+    expect(story.paused()).toBeFalse();
+    discardPeriodicTasks();
+  }));
+
+  it('only closes the share dialog with escape, and the presentation goes on', fakeAsync(() => {
+    openDialog();
+    press('Escape');
+    fixture.detectChanges();
+    expect(dialog()).toBeNull();
+    expect(closed).toBe(0);
+    tick(SLIDE_DURATION_MS + 200);
+    expect(story.index()).toBe(2);
+    discardPeriodicTasks();
+  }));
+
+  it('stays paused after sharing if it was paused before', fakeAsync(() => {
     open();
     press('ArrowRight');
+    press(' ');
     fixture.detectChanges();
     button('Als Bild teilen').click();
-    tick();
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Das Bild wurde heruntergeladen.');
-    press('ArrowRight');
-    fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).not.toContain('Das Bild wurde heruntergeladen.');
+    press('Escape');
+    tick(SLIDE_DURATION_MS * 2);
+    expect(story.index()).toBe(1);
     discardPeriodicTasks();
   }));
 
