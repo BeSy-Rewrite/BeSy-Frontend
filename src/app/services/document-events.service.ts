@@ -69,7 +69,7 @@ export class DocumentEventsService {
       const abort = new AbortController();
       const emit = (event: DocumentStreamEvent) => this.zone.run(() => subscriber.next(event));
 
-      const url = `${environment.apiUrl}/orders/${orderId}/documents/events`;
+      const url = `${environment.apiUrl}/api/v2/orders/${orderId}/documents/events`;
 
       fetchEventSource(url, {
         signal: abort.signal,

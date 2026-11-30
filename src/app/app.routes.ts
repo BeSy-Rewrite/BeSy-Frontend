@@ -27,7 +27,7 @@ import { orderResolver } from './resolver/order.resolver';
 
 export const routes: Routes = [
   {
-    path: 'dev/:id',
+    path: 'orders/:id/dev',
     component: OrderEditComponent,
     canActivate: [DefaultGuard],
     resolve: {

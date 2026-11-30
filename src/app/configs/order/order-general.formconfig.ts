@@ -11,7 +11,7 @@ export const NEW_ORDER_GENERAL_FORM_CONFIG: FormConfig = {
       type: 'text',
       required: true,
       editable: true,
-      validators: [Validators.maxLength(100)],
+      validators: [Validators.maxLength(100), Validators.minLength(3)],
       tooltip:
         'Name der Bestellung, unter diesem Namen wird die Bestellung in der Übersicht angezeigt.',
     },
