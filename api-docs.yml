@@ -1139,6 +1139,48 @@ paths:
         '500':
           description: Interner Serverfehler.
 
+  /users/me/wrap/years:
+    get:
+      tags:
+        - Users
+      operationId: getCurrentUserWrapYears
+      responses:
+        '200':
+          description: Jahre, in denen der Benutzer Bestellungen angelegt hat, neueste zuerst
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: integer
+                  format: int32
+        '401':
+          description: Nicht angemeldet
+
+  /users/me/wrap/{year}:
+    get:
+      tags:
+        - Users
+      operationId: getCurrentUserWrap
+      parameters:
+        - name: year
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: Jahresrückblick des angemeldeten Benutzers
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WrapResponseDTO'
+        '400':
+          description: Für dieses Jahr gibt es keinen Rückblick
+        '401':
+          description: Nicht angemeldet
+
   /users/me/preferences:
     get:
       tags:
@@ -1613,6 +1655,293 @@ paths:
 
 components:
   schemas:
+    WrapResponseDTO:
+      type: object
+      required:
+        - year
+        - in_progress
+        - own
+        - previous
+        - rankings
+      properties:
+        year:
+          type: integer
+          format: int32
+        in_progress:
+          type: boolean
+        own:
+          $ref: '#/components/schemas/WrapOwnDTO'
+        previous:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/WrapPreviousDTO'
+        rankings:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/WrapRankingsDTO'
+
+    WrapOwnDTO:
+      type: object
+      required:
+        - order_count
+        - draft_count
+        - placed_count
+        - position_count
+        - item_quantity
+        - orders_per_month
+        - orders_per_weekday
+        - volume
+        - first_order
+        - top_suppliers
+        - supplier_count
+        - new_suppliers
+        - top_cost_centers
+        - top_items
+        - biggest_order
+        - fastest_order
+        - slowest_order
+        - average_days
+        - quotation_count
+        - savings
+        - document_count
+        - mail_count
+      properties:
+        order_count:
+          type: integer
+          format: int64
+        draft_count:
+          type: integer
+          format: int64
+        placed_count:
+          type: integer
+          format: int64
+        position_count:
+          type: integer
+          format: int64
+        item_quantity:
+          type: integer
+          format: int64
+        orders_per_month:
+          type: array
+          items:
+            type: integer
+            format: int64
+        orders_per_weekday:
+          type: array
+          items:
+            type: integer
+            format: int64
+        volume:
+          type: array
+          items:
+            $ref: '#/components/schemas/WrapMoneyDTO'
+        first_order:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/WrapFirstOrderDTO'
+        top_suppliers:
+          type: array
+          items:
+            $ref: '#/components/schemas/WrapRankedDTO'
+        supplier_count:
+          type: integer
+          format: int64
+        new_suppliers:
+          type: array
+          items:
+            type: string
+        top_cost_centers:
+          type: array
+          items:
+            $ref: '#/components/schemas/WrapRankedDTO'
+        top_items:
+          type: array
+          items:
+            $ref: '#/components/schemas/WrapRankedDTO'
+        biggest_order:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/WrapBiggestOrderDTO'
+        fastest_order:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/WrapTimedOrderDTO'
+        slowest_order:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/WrapTimedOrderDTO'
+        average_days:
+          type: number
+          nullable: true
+        quotation_count:
+          type: integer
+          format: int64
+        savings:
+          type: number
+        document_count:
+          type: integer
+          format: int64
+        mail_count:
+          type: integer
+          format: int64
+
+    WrapPreviousDTO:
+      type: object
+      required:
+        - order_count
+        - item_quantity
+        - volume
+      properties:
+        order_count:
+          type: integer
+          format: int64
+        item_quantity:
+          type: integer
+          format: int64
+        volume:
+          type: array
+          items:
+            $ref: '#/components/schemas/WrapMoneyDTO'
+
+    WrapRankingsDTO:
+      type: object
+      required:
+        - orders
+        - quantity
+        - volume
+        - speed
+        - participant_count
+        - order_count
+        - orders_per_month
+        - suppliers
+        - cost_centers
+        - items
+      properties:
+        orders:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/WrapPlaceDTO'
+        quantity:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/WrapPlaceDTO'
+        volume:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/WrapPlaceDTO'
+        speed:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/WrapPlaceDTO'
+        participant_count:
+          type: integer
+          format: int64
+        order_count:
+          type: integer
+          format: int64
+        orders_per_month:
+          type: array
+          items:
+            type: integer
+            format: int64
+        suppliers:
+          type: array
+          items:
+            $ref: '#/components/schemas/WrapRankedDTO'
+        cost_centers:
+          type: array
+          items:
+            $ref: '#/components/schemas/WrapRankedDTO'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/WrapRankedDTO'
+
+    WrapMoneyDTO:
+      type: object
+      required:
+        - currency
+        - amount
+      properties:
+        currency:
+          type: string
+        amount:
+          type: number
+
+    WrapRankedDTO:
+      type: object
+      required:
+        - name
+        - count
+      properties:
+        name:
+          type: string
+        count:
+          type: integer
+          format: int64
+
+    WrapPlaceDTO:
+      type: object
+      required:
+        - place
+        - participants
+      properties:
+        place:
+          type: integer
+          format: int64
+        participants:
+          type: integer
+          format: int64
+
+    WrapFirstOrderDTO:
+      type: object
+      required:
+        - id
+        - label
+        - date
+      properties:
+        id:
+          type: integer
+          format: int64
+        label:
+          type: string
+        date:
+          type: string
+          format: date
+
+    WrapBiggestOrderDTO:
+      type: object
+      required:
+        - id
+        - label
+        - amount
+        - currency
+      properties:
+        id:
+          type: integer
+          format: int64
+        label:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+
+    WrapTimedOrderDTO:
+      type: object
+      required:
+        - id
+        - label
+        - days
+      properties:
+        id:
+          type: integer
+          format: int64
+        label:
+          type: string
+        days:
+          type: number
+
     PersonRequestDTO:
       type: object
       required:

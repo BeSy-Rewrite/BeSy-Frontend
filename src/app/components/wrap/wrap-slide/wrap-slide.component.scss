@@ -1,0 +1,204 @@
+@use '../wrap-theme' as wrap;
+
+:host {
+  --unit: 1;
+  display: block;
+  font-family: wrap.$font;
+  color: wrap.$ink;
+}
+
+:host(.animated) {
+  --unit: 1.5;
+}
+
+.slip {
+  display: flex;
+  flex-direction: column;
+  gap: calc(0.6rem * var(--unit));
+  padding: calc(2rem * var(--unit)) calc(1.75rem * var(--unit));
+  background: #fff;
+  // perforated edges, like the tear-off line of an order slip
+  mask:
+    radial-gradient(circle at 10px 0, #0000 5px, #000 5.5px) top / 20px 51% repeat-x,
+    radial-gradient(circle at 10px 100%, #0000 5px, #000 5.5px) bottom / 20px 51% repeat-x;
+}
+
+h3 {
+  margin: 0;
+  font-size: calc(1.05rem * var(--unit));
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.value {
+  margin: 0;
+  font-size: calc(2.5rem * var(--unit));
+  font-weight: 700;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+
+  &.long {
+    font-size: calc(1.6rem * var(--unit));
+  }
+}
+
+.line {
+  margin: 0;
+  font-size: calc(1rem * var(--unit));
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+
+  a {
+    color: wrap.$navy;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.stamp {
+  align-self: center;
+  display: grid;
+  place-content: center;
+  width: calc(8.5rem * var(--unit));
+  aspect-ratio: 1;
+  margin: calc(0.5rem * var(--unit)) 0;
+  border: calc(5px * var(--unit)) solid wrap.$red;
+  border-radius: 50%;
+  color: wrap.$red;
+  text-align: center;
+  line-height: 1;
+  rotate: -7deg;
+
+  span {
+    font-size: calc(1.2rem * var(--unit));
+  }
+
+  strong {
+    font-size: calc(4rem * var(--unit));
+  }
+}
+
+.bars {
+  display: flex;
+  gap: 4%;
+  height: calc(8rem * var(--unit));
+  margin-top: calc(0.5rem * var(--unit));
+}
+
+.bar {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  text-align: center;
+  font-size: calc(0.8rem * var(--unit));
+}
+
+.column {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+}
+
+.fill {
+  width: 100%;
+  min-height: 2px;
+  background: wrap.$muted;
+  transform-origin: bottom;
+}
+
+.highlight .fill {
+  background: wrap.$red;
+}
+
+dl {
+  margin: 0;
+  font-size: calc(1rem * var(--unit));
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: calc(0.4rem * var(--unit)) 0;
+    border-bottom: 1px dashed wrap.$muted;
+  }
+
+  dt {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  dd {
+    margin: 0;
+    flex-shrink: 0;
+    max-width: 60%;
+    font-weight: 700;
+    text-align: right;
+  }
+}
+
+@media (min-width: 900px) and (min-height: 850px) {
+  :host(.animated) {
+    --unit: 1.9;
+  }
+}
+
+@media (max-width: 480px) {
+  :host(.animated) {
+    --unit: 1.15;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :host(.animated) {
+    .slip {
+      animation: print 0.8s steps(16) both;
+    }
+
+    .fill {
+      animation: grow 0.4s ease-out both;
+    }
+
+    dl div {
+      animation: appear 0.3s linear both;
+    }
+
+    .stamp {
+      animation: stamp 0.25s 1s ease-in both;
+    }
+  }
+}
+
+// the slip leaves the printer line by line
+@keyframes print {
+  from {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 40%;
+  }
+
+  to {
+    clip-path: inset(0);
+    translate: 0 0;
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    scale: 2.2;
+  }
+}

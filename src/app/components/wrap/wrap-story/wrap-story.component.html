@@ -1,0 +1,68 @@
+<div
+  class="story"
+  [class]="slide().tone"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-label]="'Rückblick ' + year()"
+  cdkTrapFocus
+  cdkTrapFocusAutoCapture
+>
+  <div class="progress" aria-hidden="true">
+    @for (s of slides(); track s.id) {
+      <span>
+        <i [style.width.%]="$index < index() ? 100 : $index === index() ? progress() : 0"></i>
+      </span>
+    }
+  </div>
+
+  <div class="controls">
+    <button
+      type="button"
+      [attr.aria-label]="music.playing() ? 'Musik ausschalten' : 'Musik einschalten'"
+      (click)="music.toggle()"
+    >
+      <mat-icon>{{ music.playing() ? 'music_note' : 'music_off' }}</mat-icon>
+    </button>
+    <button
+      type="button"
+      [attr.aria-label]="paused() ? 'Fortsetzen' : 'Pause'"
+      (click)="togglePause()"
+    >
+      <mat-icon>{{ paused() ? 'play_arrow' : 'pause' }}</mat-icon>
+    </button>
+    <button type="button" aria-label="Präsentation schließen" (click)="closed.emit()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="stage" aria-live="polite">
+    @for (s of [slide()]; track s.id) {
+      <app-wrap-slide [slide]="s" [animated]="true" />
+    }
+  </div>
+
+  <p class="message" role="status">{{ message() }}</p>
+
+  <div class="footer">
+    <button type="button" aria-label="Vorherige Folie" [disabled]="index() === 0" (click)="go(-1)">
+      <mat-icon>chevron_left</mat-icon>
+    </button>
+    @if (index() === 0) {
+      <button type="button" class="wide" (click)="music.toggle()">
+        {{ music.playing() ? 'Ohne Musik' : 'Mit Musik ansehen' }}
+      </button>
+    }
+    @if (slide().shareable) {
+      <button type="button" class="wide" aria-label="Als Bild teilen" (click)="share()">
+        <mat-icon>share</mat-icon>
+        Teilen
+      </button>
+    }
+    @if (isLast()) {
+      <button type="button" class="wide" (click)="closed.emit()">Zur Übersicht</button>
+    }
+    <button type="button" aria-label="Nächste Folie" [disabled]="isLast()" (click)="go(1)">
+      <mat-icon>chevron_right</mat-icon>
+    </button>
+  </div>
+</div>

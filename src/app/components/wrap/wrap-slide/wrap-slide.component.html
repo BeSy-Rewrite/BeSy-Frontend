@@ -1,0 +1,55 @@
+<article class="slip">
+  <h3>{{ slide().title }}</h3>
+
+  @if (finalValue()) {
+    <p class="value" [class.long]="longValue()">
+      <span aria-hidden="true">{{ shownValue() }}</span>
+      <span class="sr-only">{{ finalValue() }}</span>
+    </p>
+  }
+
+  @if (slide().place; as place) {
+    <p class="stamp">
+      <span>Platz</span>
+      <strong>{{ place.place }}</strong>
+    </p>
+  }
+
+  @for (line of slide().lines; track $index) {
+    <p class="line">
+      @if (slide().orderId && $last) {
+        <a [routerLink]="['/orders', slide().orderId]">{{ line }}</a>
+      } @else {
+        {{ line }}
+      }
+    </p>
+  }
+
+  @if (slide().bars; as bars) {
+    <div class="bars" role="img" [attr.aria-label]="'Verteilung, am höchsten: ' + slide().headline">
+      @for (bar of bars; track $index) {
+        <div class="bar" [class.highlight]="bar.highlight">
+          <div class="column">
+            <div
+              class="fill"
+              [style.height.%]="(bar.value / maxBar()) * 100"
+              [style.animation-delay.ms]="600 + $index * 50"
+            ></div>
+          </div>
+          <span>{{ bar.label }}</span>
+        </div>
+      }
+    </div>
+  }
+
+  @if (slide().list; as list) {
+    <dl>
+      @for (row of list; track $index) {
+        <div [style.animation-delay.ms]="600 + $index * 180">
+          <dt>{{ row.name }}</dt>
+          <dd>{{ row.value }}</dd>
+        </div>
+      }
+    </dl>
+  }
+</article>
