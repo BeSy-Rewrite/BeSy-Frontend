@@ -8,13 +8,6 @@
     </p>
   }
 
-  @if (slide().place; as place) {
-    <p class="stamp">
-      <span>Platz</span>
-      <strong>{{ place.place }}</strong>
-    </p>
-  }
-
   @for (line of slide().lines; track $index) {
     <p class="line">
       @if (slide().orderId && $last) {
@@ -51,5 +44,29 @@
         </div>
       }
     </dl>
+  }
+
+  @if (podium().length > 0) {
+    <ol class="podium">
+      @for (row of podium(); track $index) {
+        <li [class.me]="row.me" [style.animation-delay.ms]="600 + (podium().length - $index) * 350">
+          <span class="place">{{ row.place }}</span>
+          <span class="name">{{ row.name }}</span>
+          <strong class="amount">{{ row.value }}</strong>
+        </li>
+      }
+    </ol>
+  }
+
+  @if (rest().length > 0) {
+    <ol class="rest" tabindex="0" aria-label="Weitere Plätze">
+      @for (row of rest(); track $index) {
+        <li [class.me]="row.me">
+          <span class="place">{{ row.place }}</span>
+          <span class="name">{{ row.name }}</span>
+          <span class="amount">{{ row.value }}</span>
+        </li>
+      }
+    </ol>
   }
 </article>

@@ -30,3 +30,10 @@ $font: Bahnschrift, 'DIN Alternate', 'Roboto Condensed', 'Arial Narrow', sans-se
     --on-surface: #{$ink};
   }
 }
+
+/// Perforated upper and lower edge, like the tear-off line of an order slip.
+@mixin perforated {
+  mask:
+    radial-gradient(circle at 10px 0, #0000 5px, #000 5.5px) top / 20px 51% repeat-x,
+    radial-gradient(circle at 10px 100%, #0000 5px, #000 5.5px) bottom / 20px 51% repeat-x;
+}

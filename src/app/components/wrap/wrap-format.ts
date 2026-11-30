@@ -22,7 +22,8 @@ export function formatCount(amount: number, one: string, many: string): string {
 
 export function formatDays(days: number): string {
   if (days < 1) return 'unter 1 Tag';
-  const formatted = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 }).format(days);
+  const maximumFractionDigits = days < 20 ? 1 : 0;
+  const formatted = new Intl.NumberFormat('de-DE', { maximumFractionDigits }).format(days);
   return `${formatted} ${days === 1 ? 'Tag' : 'Tage'}`;
 }
 

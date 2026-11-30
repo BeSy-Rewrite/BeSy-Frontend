@@ -9,8 +9,10 @@
  */
 
 
-export interface WrapPlaceDTO { 
+export interface WrapRankedPersonDTO { 
     place: number;
-    participants: number;
+    name: string;
+    value: number;
+    me: boolean;
 }
 

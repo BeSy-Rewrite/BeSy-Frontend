@@ -18,10 +18,11 @@
   <div class="controls">
     <button
       type="button"
-      [attr.aria-label]="music.playing() ? 'Musik ausschalten' : 'Musik einschalten'"
+      data-wrap-music
+      [attr.aria-label]="music.audible() ? 'Musik ausschalten' : 'Musik einschalten'"
       (click)="music.toggle()"
     >
-      <mat-icon>{{ music.playing() ? 'music_note' : 'music_off' }}</mat-icon>
+      <mat-icon>{{ music.audible() ? 'music_note' : 'music_off' }}</mat-icon>
     </button>
     <button
       type="button"
@@ -48,8 +49,8 @@
       <mat-icon>chevron_left</mat-icon>
     </button>
     @if (index() === 0) {
-      <button type="button" class="wide" (click)="music.toggle()">
-        {{ music.playing() ? 'Ohne Musik' : 'Mit Musik ansehen' }}
+      <button type="button" class="wide" data-wrap-music (click)="music.toggle()">
+        {{ music.audible() ? 'Ohne Musik' : 'Mit Musik ansehen' }}
       </button>
     }
     @if (slide().shareable) {

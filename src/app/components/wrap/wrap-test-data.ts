@@ -1,4 +1,9 @@
-import { WrapOwnDTO, WrapRankingsDTO, WrapResponseDTO } from '../../api-services-v2';
+import {
+  WrapOwnDTO,
+  WrapRankedPersonDTO,
+  WrapRankingsDTO,
+  WrapResponseDTO,
+} from '../../api-services-v2';
 
 /** Complete wrap for specs, single parts can be overridden. */
 export function wrapFixture(
@@ -39,6 +44,20 @@ export function wrapFixture(
       mail_count: 12,
       ...own,
     },
+    open: {
+      average_days: 34,
+      longest_order: { id: 5, label: 'Roboterarm', days: 120 },
+      open_count: 4,
+      oldest_order: { id: 6, label: 'Laserdrucker', days: 88 },
+    },
+    usage: {
+      most_mailed_order: { id: 7, label: 'Monitore', count: 5 },
+      search_count: 42,
+      top_search: { name: 'monitor', count: 9 },
+      tool_time_ms: 151_200_000,
+      request_count: 4200,
+      saved_filter_count: 3,
+    },
     previous: { order_count: 20, item_quantity: 300, volume: [{ currency: 'EUR', amount: 10000 }] },
     rankings: rankingsFixture(),
     ...rest,
@@ -47,10 +66,11 @@ export function wrapFixture(
 
 export function rankingsFixture(rankings: Partial<WrapRankingsDTO> = {}): WrapRankingsDTO {
   return {
-    orders: { place: 3, participants: 14 },
-    quantity: { place: 1, participants: 14 },
-    volume: { place: 5, participants: 12 },
-    speed: { place: 2, participants: 9 },
+    orders: people([80, 40, 24, 24, 10]),
+    quantity: people([900, 500, 480, 100, 50]),
+    volume: people([90000, 50000, 14320.5, 800, 100]),
+    savings: people([2000, 900, 820]),
+    speed: people([2.5, 4, 9.4]),
     participant_count: 14,
     order_count: 310,
     orders_per_month: [20, 30, 40, 20, 20, 20, 20, 30, 30, 30, 30, 20],
@@ -59,4 +79,14 @@ export function rankingsFixture(rankings: Partial<WrapRankingsDTO> = {}): WrapRa
     items: [{ name: 'Kabel', count: 12 }],
     ...rankings,
   };
+}
+
+/** The third person is always the current user. */
+function people(values: number[]): WrapRankedPersonDTO[] {
+  return values.map((value, i) => ({
+    place: values.indexOf(value) + 1,
+    name: i === 2 ? 'Dana Demo' : `Kollege ${i + 1}`,
+    value,
+    me: i === 2,
+  }));
 }

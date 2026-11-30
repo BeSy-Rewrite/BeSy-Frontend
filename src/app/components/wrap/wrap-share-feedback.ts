@@ -5,10 +5,11 @@ import { WrapSlide } from './wrap-slides';
 export async function shareWrapSlide(
   service: WrapShareService,
   slide: WrapSlide,
-  year: number
+  year: number,
+  sharedBy: string | undefined
 ): Promise<string | undefined> {
   try {
-    const result = await service.share(slide, year);
+    const result = await service.share(slide, year, sharedBy);
     return result === 'downloaded' ? 'Das Bild wurde heruntergeladen.' : undefined;
   } catch {
     return 'Das Bild konnte nicht erstellt werden.';

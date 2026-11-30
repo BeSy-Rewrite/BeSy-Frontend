@@ -1,4 +1,11 @@
-import { WrapOwnDTO, WrapPlaceDTO, WrapRankedDTO, WrapResponseDTO } from '../../api-services-v2';
+import {
+  WrapOpenDTO,
+  WrapOwnDTO,
+  WrapRankedDTO,
+  WrapRankedPersonDTO,
+  WrapResponseDTO,
+  WrapUsageDTO,
+} from '../../api-services-v2';
 import {
   formatCount,
   formatDate,
@@ -21,6 +28,13 @@ export interface WrapListRow {
   value: string;
 }
 
+export interface WrapRankingRow {
+  place: number;
+  name: string;
+  value: string;
+  me: boolean;
+}
+
 /** One statistic of the year in review. The story, the overview and the share image all show the same slide. */
 export interface WrapSlide {
   id: string;
@@ -32,7 +46,8 @@ export interface WrapSlide {
   lines: string[];
   bars?: WrapBar[];
   list?: WrapListRow[];
-  place?: WrapPlaceDTO;
+  /** Complete ranking, best first. The first three entries are emphasized. */
+  ranking?: WrapRankingRow[];
   orderId?: number;
   shareable: boolean;
 }
@@ -55,6 +70,7 @@ const MONTHS = [
   'Dezember',
 ];
 const WEEKDAYS = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+const MS_PER_HOUR = 3_600_000;
 const TONES: WrapTone[] = ['navy', 'red', 'sky', 'sand'];
 
 /** Builds the slides in presentation order. Statistics without data are left out. */
@@ -96,6 +112,8 @@ function ownSlides(wrap: WrapResponseDTO): Draft[] {
     ...moneySlides(own),
     ...sourceSlides(own),
     ...processSlides(own),
+    ...openSlides(wrap.open),
+    ...usageSlides(wrap.usage),
     ...previousSlide(wrap),
   ];
 }
@@ -245,7 +263,7 @@ function sourceSlides(own: WrapOwnDTO): Draft[] {
       id: 'top-items',
       title: 'Davon brauchtest du am meisten',
       headline: own.top_items[0].name,
-      list: list(own.top_items, n => formatCount(n, 'Stück', 'Stück')),
+      list: list(own.top_items, formatPieces),
     });
   }
   return slides;
@@ -296,6 +314,82 @@ function processSlides(own: WrapOwnDTO): Draft[] {
   return slides;
 }
 
+function openSlides(open: WrapOpenDTO): Draft[] {
+  const slides: Draft[] = [];
+  if (open.average_days !== null) {
+    slides.push({
+      id: 'open-average',
+      title: 'So lange war eine Bestellung im Schnitt offen',
+      value: { kind: 'days', amount: open.average_days },
+      lines: ['Vom Anlegen bis zur Abrechnung.'],
+    });
+  }
+  if (open.longest_order) {
+    slides.push({
+      id: 'open-longest',
+      title: 'Am längsten offen war',
+      headline: formatDays(open.longest_order.days),
+      lines: [open.longest_order.label],
+      orderId: open.longest_order.id,
+    });
+  }
+  if (open.oldest_order) {
+    const { open_count } = open;
+    slides.push({
+      id: 'open-oldest',
+      title: 'Wartet am längsten auf den Abschluss',
+      headline: formatDays(open.oldest_order.days),
+      lines: [
+        `Offen ${open_count === 1 ? 'ist' : 'sind'} noch ${formatOrders(open_count)}.`,
+        open.oldest_order.label,
+      ],
+      orderId: open.oldest_order.id,
+    });
+  }
+  return slides;
+}
+
+function usageSlides(usage: WrapUsageDTO): Draft[] {
+  const slides: Draft[] = [];
+  if (usage.most_mailed_order) {
+    const { id, label, count } = usage.most_mailed_order;
+    slides.push({
+      id: 'most-mailed',
+      title: 'Dafür hast du am meisten gemailt',
+      headline: formatCount(count, 'Mail', 'Mails'),
+      lines: [label],
+      orderId: id,
+    });
+  }
+  if (usage.search_count > 0) {
+    slides.push({
+      id: 'searches',
+      title: 'So oft hast du Bestellungen gesucht',
+      value: { kind: 'count', amount: usage.search_count, one: 'Suche', many: 'Suchen' },
+      lines: usage.top_search ? [`Am häufigsten nach „${usage.top_search.name}“.`] : [],
+    });
+  }
+  const hours = Math.round((usage.tool_time_ms ?? 0) / MS_PER_HOUR);
+  if (hours > 0) {
+    slides.push({
+      id: 'tool-time',
+      title: 'So lange war BeSy bei dir geöffnet',
+      headline: `rund ${formatCount(hours, 'Stunde', 'Stunden')}`,
+      lines: usage.request_count
+        ? [`Dabei wurden ${formatNumber(usage.request_count)} Anfragen gestellt.`]
+        : [],
+    });
+  }
+  if (usage.saved_filter_count > 0) {
+    slides.push({
+      id: 'saved-filters',
+      title: 'Für die Übersicht gespeichert',
+      value: { kind: 'count', amount: usage.saved_filter_count, one: 'Filter', many: 'Filter' },
+    });
+  }
+  return slides;
+}
+
 function previousSlide(wrap: WrapResponseDTO): Draft[] {
   if (!wrap.previous) return [];
   const before = wrap.previous.order_count;
@@ -321,14 +415,15 @@ function rankingSlides(wrap: WrapResponseDTO): Draft[] {
       headline: 'Die Rankings',
       lines: [
         `${formatNumber(rankings.participant_count)} Personen haben ${wrap.year} bestellt.`,
-        'Du siehst nur deinen eigenen Platz, und nur du siehst ihn.',
+        'Alle Zahlen findest du auch in den Bestellungen.',
       ],
       shareable: false,
     },
-    ...placeSlide('rank-orders', 'Meiste Bestellungen', rankings.orders),
-    ...placeSlide('rank-quantity', 'Meiste Artikel', rankings.quantity),
-    ...placeSlide('rank-volume', 'Höchstes Volumen in Euro', rankings.volume),
-    ...placeSlide('rank-speed', 'Schnellster Versand im Schnitt', rankings.speed),
+    ...peopleSlide('rank-orders', 'Meiste Bestellungen', rankings.orders, formatOrders),
+    ...peopleSlide('rank-quantity', 'Meiste Artikel', rankings.quantity, formatPieces),
+    ...peopleSlide('rank-volume', 'Höchstes Volumen in Euro', rankings.volume, formatEuro),
+    ...peopleSlide('rank-savings', 'Am meisten gespart', rankings.savings, formatEuro),
+    ...peopleSlide('rank-speed', 'Schnellster Versand im Schnitt', rankings.speed, formatDays),
     {
       id: 'all-months',
       title: 'Der stärkste Monat von allen',
@@ -346,14 +441,43 @@ function rankingSlides(wrap: WrapResponseDTO): Draft[] {
   ];
   for (const [id, title, ranked] of tops) {
     if (ranked.length > 0) {
-      slides.push({ id, title, headline: ranked[0].name, list: list(ranked, formatOrders) });
+      slides.push({ id, title, ranking: rank(ranked) });
     }
   }
   return slides;
 }
 
-function placeSlide(id: string, title: string, place: WrapPlaceDTO | null): Draft[] {
-  return place ? [{ id, title, place, lines: [`Von ${place.participants} Personen.`] }] : [];
+function peopleSlide(
+  id: string,
+  title: string,
+  people: WrapRankedPersonDTO[],
+  format: (value: number) => string
+): Draft[] {
+  if (people.length === 0) return [];
+  const me = people.find(person => person.me);
+  return [
+    {
+      id,
+      title,
+      lines: me ? [`Du bist auf Platz ${me.place} von ${people.length}.`] : [],
+      ranking: people.map(({ place, name, value, me }) => ({
+        place,
+        name,
+        value: format(value),
+        me,
+      })),
+    },
+  ];
+}
+
+/** Equal counts share a place, like in the rankings of the backend. */
+function rank(ranked: WrapRankedDTO[]): WrapRankingRow[] {
+  return ranked.map(({ name, count }) => ({
+    place: ranked.findIndex(other => other.count === count) + 1,
+    name,
+    value: formatOrders(count),
+    me: false,
+  }));
 }
 
 function outro({ own, year }: WrapResponseDTO): Draft {
@@ -374,6 +498,14 @@ function outro({ own, year }: WrapResponseDTO): Draft {
 
 function formatOrders(count: number): string {
   return formatCount(count, 'Bestellung', 'Bestellungen');
+}
+
+function formatPieces(count: number): string {
+  return formatCount(count, 'Stück', 'Stück');
+}
+
+function formatEuro(amount: number): string {
+  return formatMoney(amount, 'EUR');
 }
 
 function orderValue(amount: number): WrapValue {

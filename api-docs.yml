@@ -1661,6 +1661,8 @@ components:
         - year
         - in_progress
         - own
+        - open
+        - usage
         - previous
         - rankings
       properties:
@@ -1671,6 +1673,10 @@ components:
           type: boolean
         own:
           $ref: '#/components/schemas/WrapOwnDTO'
+        open:
+          $ref: '#/components/schemas/WrapOpenDTO'
+        usage:
+          $ref: '#/components/schemas/WrapUsageDTO'
         previous:
           nullable: true
           allOf:
@@ -1803,12 +1809,103 @@ components:
           items:
             $ref: '#/components/schemas/WrapMoneyDTO'
 
+    WrapOpenDTO:
+      type: object
+      required:
+        - average_days
+        - longest_order
+        - open_count
+        - oldest_order
+      properties:
+        average_days:
+          type: number
+          nullable: true
+        longest_order:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/WrapTimedOrderDTO'
+        open_count:
+          type: integer
+          format: int64
+        oldest_order:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/WrapTimedOrderDTO'
+
+    WrapUsageDTO:
+      type: object
+      required:
+        - most_mailed_order
+        - search_count
+        - top_search
+        - tool_time_ms
+        - request_count
+        - saved_filter_count
+      properties:
+        most_mailed_order:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/WrapCountedOrderDTO'
+        search_count:
+          type: integer
+          format: int64
+        top_search:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/WrapRankedDTO'
+        tool_time_ms:
+          type: integer
+          format: int64
+          nullable: true
+        request_count:
+          type: integer
+          format: int64
+          nullable: true
+        saved_filter_count:
+          type: integer
+          format: int64
+
+    WrapCountedOrderDTO:
+      type: object
+      required:
+        - id
+        - label
+        - count
+      properties:
+        id:
+          type: integer
+          format: int64
+        label:
+          type: string
+        count:
+          type: integer
+          format: int64
+
+    WrapRankedPersonDTO:
+      type: object
+      required:
+        - place
+        - name
+        - value
+        - me
+      properties:
+        place:
+          type: integer
+          format: int64
+        name:
+          type: string
+        value:
+          type: number
+        me:
+          type: boolean
+
     WrapRankingsDTO:
       type: object
       required:
         - orders
         - quantity
         - volume
+        - savings
         - speed
         - participant_count
         - order_count
@@ -1818,21 +1915,25 @@ components:
         - items
       properties:
         orders:
-          nullable: true
-          allOf:
-            - $ref: '#/components/schemas/WrapPlaceDTO'
+          type: array
+          items:
+            $ref: '#/components/schemas/WrapRankedPersonDTO'
         quantity:
-          nullable: true
-          allOf:
-            - $ref: '#/components/schemas/WrapPlaceDTO'
+          type: array
+          items:
+            $ref: '#/components/schemas/WrapRankedPersonDTO'
         volume:
-          nullable: true
-          allOf:
-            - $ref: '#/components/schemas/WrapPlaceDTO'
+          type: array
+          items:
+            $ref: '#/components/schemas/WrapRankedPersonDTO'
+        savings:
+          type: array
+          items:
+            $ref: '#/components/schemas/WrapRankedPersonDTO'
         speed:
-          nullable: true
-          allOf:
-            - $ref: '#/components/schemas/WrapPlaceDTO'
+          type: array
+          items:
+            $ref: '#/components/schemas/WrapRankedPersonDTO'
         participant_count:
           type: integer
           format: int64
@@ -1877,19 +1978,6 @@ components:
         name:
           type: string
         count:
-          type: integer
-          format: int64
-
-    WrapPlaceDTO:
-      type: object
-      required:
-        - place
-        - participants
-      properties:
-        place:
-          type: integer
-          format: int64
-        participants:
           type: integer
           format: int64
 

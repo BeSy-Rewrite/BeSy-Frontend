@@ -1,279 +1,182 @@
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterModule } from '@angular/router';
-import { Subject } from 'rxjs';
+import { provideRouter, Router } from '@angular/router';
+import { of, Subject, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthenticationService } from '../../services/authentication.service';
+import { WrapMusicService } from '../../services/wrap-music.service';
+import { WrapWrapperService } from '../../services/wrapper-services/wrap-wrapper.service';
 import { WrappedBannerComponent } from './wrapped-banner.component';
 
+@Component({ template: '' })
+class EmptyPageComponent {}
+
 describe('WrappedBannerComponent', () => {
-    let component: WrappedBannerComponent;
-    let fixture: ComponentFixture<WrappedBannerComponent>;
-    let authServiceSpy: jasmine.SpyObj<AuthenticationService>;
-    let authStateChanged: Subject<void>;
+  const originalEnvironment = { ...environment };
+  let fixture: ComponentFixture<WrappedBannerComponent>;
+  let element: HTMLElement;
+  let router: Router;
+  let hasToken: boolean;
+  let authStateChanged: Subject<void>;
+  let getYears: jasmine.Spy;
+  let music: { autoplay: jasmine.Spy; setEnabled: jasmine.Spy };
 
-    beforeEach(async () => {
-        authStateChanged = new Subject<void>();
-        authServiceSpy = jasmine.createSpyObj('AuthenticationService', ['hasValidToken'], {
-            authStateChanged: authStateChanged.asObservable(),
-        });
-
-        await TestBed.configureTestingModule({
-            imports: [WrappedBannerComponent, RouterModule.forRoot([])],
-            providers: [{ provide: AuthenticationService, useValue: authServiceSpy }],
-        }).compileComponents();
-
-        fixture = TestBed.createComponent(WrappedBannerComponent);
-        component = fixture.componentInstance;
+  beforeEach(() => {
+    localStorage.clear();
+    hasToken = true;
+    authStateChanged = new Subject();
+    music = jasmine.createSpyObj('WrapMusicService', ['autoplay', 'setEnabled']);
+    getYears = jasmine.createSpy('getYears').and.returnValue(of([new Date().getFullYear()]));
+    environment.wrappedEnabled = true;
+    environment.wrappedBannerEnabled = true;
+    environment.wrappedBannerMonths = [new Date().getMonth()];
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '**', component: EmptyPageComponent }]),
+        {
+          provide: AuthenticationService,
+          useValue: { hasValidToken: () => hasToken, authStateChanged },
+        },
+        { provide: WrapWrapperService, useValue: { getYears } },
+        { provide: WrapMusicService, useValue: music },
+      ],
     });
+    router = TestBed.inject(Router);
+  });
 
-    afterEach(() => {
-        localStorage.clear();
+  afterEach(() => {
+    fixture?.destroy();
+    Object.assign(environment, originalEnvironment);
+    localStorage.clear();
+  });
+
+  async function openAt(url: string): Promise<void> {
+    await router.navigateByUrl(url);
+    fixture = TestBed.createComponent(WrappedBannerComponent);
+    element = fixture.nativeElement;
+    fixture.detectChanges();
+  }
+
+  const overlay = () => element.querySelector('[role="dialog"]');
+  const pill = () => element.querySelector('a.pill');
+  const click = async (testId: string) => {
+    (element.querySelector(`[data-testid="${testId}"]`) as HTMLElement).click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+
+  it('covers the home page in the wrap month', async () => {
+    await openAt('/');
+    expect(overlay()).not.toBeNull();
+    expect(pill()).toBeNull();
+  });
+
+  it('recognizes the home page after the login redirect', async () => {
+    await openAt('/?code=abc&state=xyz');
+    expect(overlay()).not.toBeNull();
+  });
+
+  it('only shows a link on other pages', async () => {
+    await openAt('/orders');
+    expect(overlay()).toBeNull();
+    expect(pill()!.getAttribute('href')).toBe(environment.wrappedUrl);
+  });
+
+  it('shows nothing on the wrap page itself', async () => {
+    await openAt(environment.wrappedUrl);
+    expect(element.textContent!.trim()).toBe('');
+  });
+
+  it('follows the navigation', async () => {
+    await openAt('/orders');
+    await router.navigateByUrl('/');
+    fixture.detectChanges();
+    expect(overlay()).not.toBeNull();
+  });
+
+  it('starts the presentation with music', async () => {
+    await openAt('/');
+    const navigate = spyOn(router, 'navigate').and.resolveTo(true);
+    await click('wrap-start-music');
+    expect(music.setEnabled).toHaveBeenCalledWith(true);
+    expect(music.autoplay).toHaveBeenCalled();
+    expect(navigate).toHaveBeenCalledWith([environment.wrappedUrl], {
+      queryParams: { play: true },
     });
-
-    describe('Component Initialization', () => {
-        it('should create', () => {
-            expect(component).toBeTruthy();
-        });
-
-        it('should set visible to false when wrapped is disabled', () => {
-            spyOn(component as any, 'isWrappedEnabled').and.returnValue(false);
-            authServiceSpy.hasValidToken.and.returnValue(true);
-
-            fixture.detectChanges();
-
-            expect(component.visible).toBe(false);
-        });
-
-        it('should set visible to false when not authenticated', () => {
-            spyOn(component as any, 'isWrappedEnabled').and.returnValue(true);
-            spyOn(component as any, 'isGenerationMonth').and.returnValue(true);
-            authServiceSpy.hasValidToken.and.returnValue(false);
-
-            fixture.detectChanges();
-
-            expect(component.visible).toBe(false);
-        });
-
-        it('should set visible to true when all conditions are met', () => {
-            spyOn(component as any, 'isWrappedEnabled').and.returnValue(true);
-            spyOn(component as any, 'isGenerationMonth').and.returnValue(true);
-            authServiceSpy.hasValidToken.and.returnValue(true);
-
-            fixture.detectChanges();
-
-            expect(component.visible).toBe(true);
-        });
-
-        it('should update visibility when auth state changes', () => {
-            spyOn(component as any, 'isWrappedEnabled').and.returnValue(true);
-            spyOn(component as any, 'isGenerationMonth').and.returnValue(true);
-            authServiceSpy.hasValidToken.and.returnValue(false);
-
-            fixture.detectChanges();
-            expect(component.visible).toBe(false);
-
-            authServiceSpy.hasValidToken.and.returnValue(true);
-            authStateChanged.next();
-
-            expect(component.visible).toBe(true);
-        });
-    });
-
-    describe('isGenerationMonth()', () => {
-        it('should return true when current month is in wrappedBannerMonths', () => {
-            const currentMonth = new Date().getMonth();
-            spyOnProperty(environment, 'wrappedBannerMonths', 'get').and.returnValue([currentMonth]);
-
-            const result = component['isGenerationMonth']();
-
-            expect(result).toBe(true);
-        });
-
-        it('should return false when current month is not in wrappedBannerMonths', () => {
-            const currentMonth = new Date().getMonth();
-            const otherMonth = (currentMonth + 1) % 12;
-            spyOnProperty(environment, 'wrappedBannerMonths', 'get').and.returnValue([otherMonth]);
-
-            const result = component['isGenerationMonth']();
-
-            expect(result).toBe(false);
-        });
-
-        it('should return false when wrappedBannerMonths is not an array', () => {
-            spyOnProperty(environment, 'wrappedBannerMonths', 'get').and.returnValue(null as any);
-
-            const result = component['isGenerationMonth']();
-
-            expect(result).toBe(false);
-        });
-
-        it('should return false when wrappedBannerMonths is empty', () => {
-            spyOnProperty(environment, 'wrappedBannerMonths', 'get').and.returnValue([]);
-
-            const result = component['isGenerationMonth']();
-
-            expect(result).toBe(false);
-        });
-    });
-
-    describe('dismiss()', () => {
-        it('should set visible to false', () => {
-            component.visible = true;
-
-            component.dismiss();
-
-            expect(component.visible).toBe(false);
-        });
-
-        it('should store dismissal in localStorage', () => {
-            const now = new Date();
-            const expectedKey = `besy-wrapped-banner-dismissed-${now.getFullYear()}-${now.getMonth()}`;
-            spyOn(localStorage, 'setItem');
-
-            component.dismiss();
-
-            expect(localStorage.setItem).toHaveBeenCalledWith(expectedKey, 'true');
-        });
-
-        it('should handle localStorage errors gracefully', () => {
-            spyOn(localStorage, 'setItem').and.throwError('Storage error');
-
-            expect(() => component.dismiss()).not.toThrow();
-            expect(component.visible).toBe(false);
-        });
-    });
-
-    describe('onWrappedPage()', () => {
-        it('should return true when on wrapped page (pathname)', () => {
-            spyOnProperty(environment, 'wrappedUrl', 'get').and.returnValue('/wrapped');
-            spyOnProperty(globalThis.location, 'pathname', 'get').and.returnValue('/wrapped');
-
-            const result = component.onWrappedPage();
-
-            expect(result).toBe(true);
-        });
-
-        it('should return true when on wrapped page (hash)', () => {
-            spyOnProperty(environment, 'wrappedUrl', 'get').and.returnValue('#/wrapped');
-            spyOnProperty(globalThis.location, 'pathname', 'get').and.returnValue('/other');
-            spyOnProperty(globalThis.location, 'hash', 'get').and.returnValue('#/wrapped');
-
-            const result = component.onWrappedPage();
-
-            expect(result).toBe(true);
-        });
-
-        it('should return false when not on wrapped page', () => {
-            spyOnProperty(environment, 'wrappedUrl', 'get').and.returnValue('/wrapped');
-            spyOnProperty(globalThis.location, 'pathname', 'get').and.returnValue('/other');
-            spyOnProperty(globalThis.location, 'hash', 'get').and.returnValue('');
-
-            const result = component.onWrappedPage();
-
-            expect(result).toBe(false);
-        });
-    });
-
-    describe('isWrappedEnabled()', () => {
-        it('should return true when wrappedEnabled is true', () => {
-            spyOnProperty(environment, 'wrappedEnabled', 'get').and.returnValue(true);
-
-            const result = component['isWrappedEnabled']();
-
-            expect(result).toBe(true);
-        });
-
-        it('should return false when wrappedEnabled is false', () => {
-            spyOnProperty(environment, 'wrappedEnabled', 'get').and.returnValue(false);
-
-            const result = component['isWrappedEnabled']();
-
-            expect(result).toBe(false);
-        });
-
-        it('should return false when wrappedEnabled is undefined', () => {
-            const env = environment as any;
-            delete env.wrappedEnabled;
-
-            const result = component['isWrappedEnabled']();
-
-            expect(result).toBe(false);
-        });
-    });
-
-    describe('shouldShowBanner()', () => {
-        beforeEach(() => {
-            spyOnProperty(environment, 'wrappedBannerEnabled', 'get').and.returnValue(true);
-            spyOn(component as any, 'isWrappedEnabled').and.returnValue(true);
-            spyOn(component as any, 'isGenerationMonth').and.returnValue(true);
-            authServiceSpy.hasValidToken.and.returnValue(true);
-        });
-
-        it('should return false when wrappedBannerEnabled is not in environment', () => {
-            const env = environment as any;
-            delete env.wrappedBannerEnabled;
-
-            const result = component['shouldShowBanner']();
-
-            expect(result).toBe(false);
-        });
-
-        it('should return false when wrappedBannerEnabled is false', () => {
-            spyOnProperty(environment, 'wrappedBannerEnabled', 'get').and.returnValue(false);
-
-            const result = component['shouldShowBanner']();
-
-            expect(result).toBe(false);
-        });
-
-        it('should return false when wrapped feature is disabled', () => {
-            (component as any).isWrappedEnabled.and.returnValue(false);
-
-            const result = component['shouldShowBanner']();
-
-            expect(result).toBe(false);
-        });
-
-        it('should return false when not in generation month', () => {
-            (component as any).isGenerationMonth.and.returnValue(false);
-
-            const result = component['shouldShowBanner']();
-
-            expect(result).toBe(false);
-        });
-
-        it('should return false when banner is dismissed', () => {
-            const now = new Date();
-            const dismissKey = `besy-wrapped-banner-dismissed-${now.getFullYear()}-${now.getMonth()}`;
-            localStorage.setItem(dismissKey, 'true');
-
-            const result = component['shouldShowBanner']();
-
-            expect(result).toBe(false);
-        });
-
-        it('should return false when user has no valid token', () => {
-            authServiceSpy.hasValidToken.and.returnValue(false);
-
-            const result = component['shouldShowBanner']();
-
-            expect(result).toBe(false);
-        });
-
-        it('should return true when all conditions are met', () => {
-            const result = component['shouldShowBanner']();
-
-            expect(result).toBe(true);
-        });
-    });
-
-    describe('ctaUrl', () => {
-        it('should be set from environment', () => {
-            spyOnProperty(environment, 'wrappedUrl', 'get').and.returnValue('/test-wrapped');
-
-            const newComponent = new WrappedBannerComponent(authServiceSpy);
-
-            expect(newComponent.ctaUrl).toBe('/test-wrapped');
-        });
-    });
+    expect(overlay()).toBeNull();
+  });
+
+  it('starts the presentation without music', async () => {
+    await openAt('/');
+    const navigate = spyOn(router, 'navigate').and.resolveTo(true);
+    await click('wrap-start');
+    expect(music.setEnabled).toHaveBeenCalledWith(false);
+    expect(navigate).toHaveBeenCalled();
+  });
+
+  it('does not come back this month once it was dismissed', async () => {
+    await openAt('/');
+    await click('wrap-later');
+    expect(overlay()).toBeNull();
+    expect(pill()).not.toBeNull();
+    fixture.destroy();
+    await openAt('/');
+    expect(overlay()).toBeNull();
+  });
+
+  it('can be dismissed with escape', async () => {
+    await openAt('/');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(overlay()).toBeNull();
+  });
+
+  it('can be dismissed even if the browser blocks storage', async () => {
+    spyOn(Storage.prototype, 'setItem').and.throwError('blocked');
+    await openAt('/');
+    await click('wrap-later');
+    expect(overlay()).toBeNull();
+  });
+
+  it('shows nothing outside the wrap months', async () => {
+    environment.wrappedBannerMonths = [(new Date().getMonth() + 1) % 12];
+    await openAt('/');
+    expect(element.textContent!.trim()).toBe('');
+    expect(getYears).not.toHaveBeenCalled();
+  });
+
+  it('shows nothing if the wrap is disabled', async () => {
+    environment.wrappedEnabled = false;
+    await openAt('/');
+    expect(element.textContent!.trim()).toBe('');
+  });
+
+  it('shows only the link if the overlay is disabled', async () => {
+    environment.wrappedBannerEnabled = false;
+    await openAt('/');
+    expect(overlay()).toBeNull();
+    expect(pill()).not.toBeNull();
+  });
+
+  it('waits for the login', async () => {
+    hasToken = false;
+    await openAt('/');
+    expect(element.textContent!.trim()).toBe('');
+    hasToken = true;
+    authStateChanged.next();
+    fixture.detectChanges();
+    expect(overlay()).not.toBeNull();
+  });
+
+  it('does not announce a wrap to users without orders this year', async () => {
+    getYears.and.returnValue(of([new Date().getFullYear() - 1]));
+    await openAt('/');
+    expect(element.textContent!.trim()).toBe('');
+  });
+
+  it('shows nothing if the years cannot be loaded', async () => {
+    getYears.and.returnValue(throwError(() => new Error('offline')));
+    await openAt('/');
+    expect(element.textContent!.trim()).toBe('');
+  });
 });

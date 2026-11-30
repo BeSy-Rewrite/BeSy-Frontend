@@ -13,7 +13,7 @@ const COUNT_UP_MS = 1100;
   templateUrl: './wrap-slide.component.html',
   styleUrl: './wrap-slide.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.animated]': 'animated()' },
+  host: { '[class.animated]': 'animated()', '[class.ranked]': '!!slide().ranking' },
 })
 export class WrapSlideComponent {
   readonly slide = input.required<WrapSlide>();
@@ -28,6 +28,8 @@ export class WrapSlideComponent {
     const value = this.finalValue() ?? '';
     return value.length > 22 || value.split(/\s/).some(word => word.length > 13);
   });
+  protected readonly podium = computed(() => this.slide().ranking?.slice(0, 3) ?? []);
+  protected readonly rest = computed(() => this.slide().ranking?.slice(3) ?? []);
   protected readonly maxBar = computed(() =>
     Math.max(1, ...(this.slide().bars ?? []).map(bar => bar.value))
   );

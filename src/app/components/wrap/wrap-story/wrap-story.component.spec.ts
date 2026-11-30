@@ -7,24 +7,26 @@ import {
   tick,
 } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { AuthenticationService } from '../../../services/authentication.service';
 import { WrapMusicService } from '../../../services/wrap-music.service';
 import { WrapShareService } from '../../../services/wrap-share.service';
 import { buildWrapSlides } from '../wrap-slides';
 import { wrapFixture } from '../wrap-test-data';
-import { SLIDE_DURATION_MS, WrapStoryComponent } from './wrap-story.component';
+import { slideDuration, WrapStoryComponent } from './wrap-story.component';
 
 describe('WrapStoryComponent', () => {
   const slides = buildWrapSlides(wrapFixture()).slice(0, 3);
   let fixture: ComponentFixture<WrapStoryComponent>;
   let story: WrapStoryComponent;
   let closed: number;
-  let music: { playing: any; toggle: jasmine.Spy; stop: jasmine.Spy };
+  let music: { audible: any; autoplay: jasmine.Spy; toggle: jasmine.Spy; stop: jasmine.Spy };
   let share: jasmine.Spy;
 
   beforeEach(() => {
     closed = 0;
     music = {
-      playing: signal(false),
+      audible: signal(false),
+      autoplay: jasmine.createSpy('autoplay'),
       toggle: jasmine.createSpy('toggle'),
       stop: jasmine.createSpy('stop'),
     };
@@ -35,6 +37,7 @@ describe('WrapStoryComponent', () => {
         provideRouter([]),
         { provide: WrapMusicService, useValue: music },
         { provide: WrapShareService, useValue: { share } },
+        { provide: AuthenticationService, useValue: { getUsername: () => 'Dana Demo' } },
       ],
     });
   });
@@ -55,21 +58,27 @@ describe('WrapStoryComponent', () => {
   it('advances by itself and stays on the last slide', fakeAsync(() => {
     open();
     expect(story.index()).toBe(0);
-    tick(SLIDE_DURATION_MS + 200);
+    tick(slideDuration(slides[0]) + 200);
     expect(story.index()).toBe(1);
-    tick(SLIDE_DURATION_MS * 5);
+    tick(slideDuration(slides[0]) * 5);
     expect(story.index()).toBe(2);
     expect(closed).toBe(0);
     discardPeriodicTasks();
   }));
 
+  it('leaves more time to read a ranking', () => {
+    const all = buildWrapSlides(wrapFixture());
+    const ranking = all.find(s => s.id === 'rank-orders')!;
+    expect(slideDuration(ranking)).toBeGreaterThan(slideDuration(all[0]));
+  });
+
   it('does not advance while paused', fakeAsync(() => {
     open();
     press(' ');
-    tick(SLIDE_DURATION_MS * 2);
+    tick(slideDuration(slides[0]) * 2);
     expect(story.index()).toBe(0);
     press(' ');
-    tick(SLIDE_DURATION_MS + 200);
+    tick(slideDuration(slides[0]) + 200);
     expect(story.index()).toBe(1);
     discardPeriodicTasks();
   }));
@@ -95,13 +104,34 @@ describe('WrapStoryComponent', () => {
     discardPeriodicTasks();
   }));
 
-  it('plays music only on request and stops it when it is closed', fakeAsync(() => {
+  it('plays music by default and stops it when it is closed', fakeAsync(() => {
     open();
-    expect(music.toggle).not.toHaveBeenCalled();
-    button('Musik einschalten').click();
-    expect(music.toggle).toHaveBeenCalledTimes(1);
+    expect(music.autoplay).toHaveBeenCalledTimes(1);
     fixture.destroy();
     expect(music.stop).toHaveBeenCalled();
+    discardPeriodicTasks();
+  }));
+
+  it('lets the user switch the music', fakeAsync(() => {
+    open();
+    button('Musik einschalten').click();
+    expect(music.toggle).toHaveBeenCalledTimes(1);
+    music.audible.set(true);
+    fixture.detectChanges();
+    expect(button('Musik ausschalten')).not.toBeNull();
+    discardPeriodicTasks();
+  }));
+
+  it('marks every music button, so that a click on it is not taken for the first click', fakeAsync(() => {
+    open();
+    const buttons: HTMLButtonElement[] = Array.from(
+      fixture.nativeElement.querySelectorAll('button')
+    );
+    const musicButtons = buttons.filter(b =>
+      /Musik/.test((b.getAttribute('aria-label') ?? '') + b.textContent)
+    );
+    expect(musicButtons.length).toBe(2);
+    expect(musicButtons.every(b => b.hasAttribute('data-wrap-music'))).toBeTrue();
     discardPeriodicTasks();
   }));
 
@@ -111,7 +141,7 @@ describe('WrapStoryComponent', () => {
     fixture.detectChanges();
     button('Als Bild teilen').click();
     tick();
-    expect(share).toHaveBeenCalledWith(slides[1], 2025);
+    expect(share).toHaveBeenCalledWith(slides[1], 2025, 'Dana Demo');
     expect(story.paused()).toBeTrue();
     discardPeriodicTasks();
   }));

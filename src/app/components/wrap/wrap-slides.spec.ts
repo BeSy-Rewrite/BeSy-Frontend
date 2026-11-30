@@ -47,7 +47,19 @@ describe('buildWrapSlides', () => {
           document_count: 0,
           mail_count: 0,
         },
-        { previous: null, rankings: null }
+        {
+          previous: null,
+          rankings: null,
+          open: { average_days: null, longest_order: null, open_count: 0, oldest_order: null },
+          usage: {
+            most_mailed_order: null,
+            search_count: 0,
+            top_search: null,
+            tool_time_ms: null,
+            request_count: null,
+            saved_filter_count: 0,
+          },
+        }
       )
     );
     expect(ids(slides)).toEqual(['intro', 'orders', 'months', 'weekdays', 'outro']);
@@ -80,13 +92,86 @@ describe('buildWrapSlides', () => {
     expect(slide.lines.join(' ')).toContain('im selben Zeitraum 2024');
   });
 
-  it('skips rankings the user has no place in', () => {
-    const slides = buildWrapSlides(
-      wrapFixture({}, { rankings: rankingsFixture({ speed: null, volume: null }) })
-    );
-    expect(ids(slides)).toContain('rank-orders');
-    expect(ids(slides)).not.toContain('rank-speed');
+  it('ranks everyone with their figure and marks the user', () => {
+    const slide = find(buildWrapSlides(wrapFixture()), 'rank-orders');
+    expect(slide.ranking!.map(r => [r.place, r.name, r.value, r.me])).toEqual([
+      [1, 'Kollege 1', '80 Bestellungen', false],
+      [2, 'Kollege 2', '40 Bestellungen', false],
+      [3, 'Dana Demo', '24 Bestellungen', true],
+      [3, 'Kollege 4', '24 Bestellungen', false],
+      [5, 'Kollege 5', '10 Bestellungen', false],
+    ]);
+    expect(slide.lines).toEqual(['Du bist auf Platz 3 von 5.']);
+  });
+
+  it('formats every ranking in its unit', () => {
+    const slides = buildWrapSlides(wrapFixture());
+    const first = (id: string) => find(slides, id).ranking![0].value;
+    expect(first('rank-quantity')).toBe('900 Stück');
+    expect(first('rank-volume')).toMatch(/^90\.000\s€$/);
+    expect(first('rank-savings')).toMatch(/^2\.000\s€$/);
+    expect(first('rank-speed')).toBe('2,5 Tage');
+  });
+
+  it('ranks suppliers, cost centers and articles the same way', () => {
+    const slides = buildWrapSlides(wrapFixture());
+    expect(find(slides, 'all-suppliers').ranking).toEqual([
+      { place: 1, name: 'Acme', value: '80 Bestellungen', me: false },
+    ]);
+  });
+
+  it('gives equal figures the same place', () => {
+    const suppliers = [
+      { name: 'A', count: 5 },
+      { name: 'B', count: 5 },
+      { name: 'C', count: 1 },
+    ];
+    const slides = buildWrapSlides(wrapFixture({}, { rankings: rankingsFixture({ suppliers }) }));
+    expect(find(slides, 'all-suppliers').ranking!.map(r => r.place)).toEqual([1, 1, 3]);
+  });
+
+  it('shows rankings the user does not take part in without a place', () => {
+    const rankings = rankingsFixture({
+      speed: [{ place: 1, name: 'Kollege', value: 2, me: false }],
+      volume: [],
+    });
+    const slides = buildWrapSlides(wrapFixture({}, { rankings }));
+    expect(find(slides, 'rank-speed').lines).toEqual([]);
     expect(ids(slides)).not.toContain('rank-volume');
+  });
+
+  it('shows how long orders were open', () => {
+    const slides = buildWrapSlides(wrapFixture());
+    expect(value(find(slides, 'open-average'))).toBe('34 Tage');
+    expect(find(slides, 'open-longest').headline).toBe('120 Tage');
+    expect(find(slides, 'open-longest').orderId).toBe(5);
+    expect(find(slides, 'open-oldest').headline).toBe('88 Tage');
+    expect(find(slides, 'open-oldest').lines).toEqual([
+      'Offen sind noch 4 Bestellungen.',
+      'Laserdrucker',
+    ]);
+  });
+
+  it('shows what the preferences and the search log know', () => {
+    const slides = buildWrapSlides(wrapFixture());
+    expect(find(slides, 'most-mailed').headline).toBe('5 Mails');
+    expect(find(slides, 'most-mailed').lines).toEqual(['Monitore']);
+    expect(value(find(slides, 'searches'))).toBe('42 Suchen');
+    expect(find(slides, 'searches').lines).toEqual(['Am häufigsten nach „monitor“.']);
+    expect(find(slides, 'tool-time').headline).toBe('rund 42 Stunden');
+    expect(value(find(slides, 'saved-filters'))).toBe('3 Filter');
+  });
+
+  it('rounds long durations to whole days', () => {
+    const wrap = wrapFixture();
+    wrap.open.longest_order!.days = 85.7;
+    expect(find(buildWrapSlides(wrap), 'open-longest').headline).toBe('86 Tage');
+  });
+
+  it('leaves the time out if less than an hour was recorded', () => {
+    const wrap = wrapFixture();
+    wrap.usage.tool_time_ms = 60_000;
+    expect(ids(buildWrapSlides(wrap))).not.toContain('tool-time');
   });
 
   it('uses the singular for a single order', () => {

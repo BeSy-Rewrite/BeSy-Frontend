@@ -7,15 +7,16 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
-import { WrapPlaceDTO } from './wrapPlaceDTO';
 import { WrapRankedDTO } from './wrapRankedDTO';
+import { WrapRankedPersonDTO } from './wrapRankedPersonDTO';
 
 
 export interface WrapRankingsDTO { 
-    orders: WrapPlaceDTO | null;
-    quantity: WrapPlaceDTO | null;
-    volume: WrapPlaceDTO | null;
-    speed: WrapPlaceDTO | null;
+    orders: Array<WrapRankedPersonDTO>;
+    quantity: Array<WrapRankedPersonDTO>;
+    volume: Array<WrapRankedPersonDTO>;
+    savings: Array<WrapRankedPersonDTO>;
+    speed: Array<WrapRankedPersonDTO>;
     participant_count: number;
     order_count: number;
     orders_per_month: Array<number>;

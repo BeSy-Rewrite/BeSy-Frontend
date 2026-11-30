@@ -1,15 +1,28 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { provideRouter, Router } from '@angular/router';
+import { NEVER, of, throwError } from 'rxjs';
 import { wrapFixture } from '../../components/wrap/wrap-test-data';
+import { AuthenticationService } from '../../services/authentication.service';
+import { WrapMusicService } from '../../services/wrap-music.service';
+import { WrapShareService } from '../../services/wrap-share.service';
 import { WrapWrapperService } from '../../services/wrapper-services/wrap-wrapper.service';
 import { WrapPageComponent } from './wrap-page.component';
 
 describe('WrapPageComponent', () => {
   let wraps: jasmine.SpyObj<WrapWrapperService>;
   let fixture: ComponentFixture<WrapPageComponent>;
+  let share: jasmine.Spy;
+  let music: { audible: any; autoplay: jasmine.Spy; stop: jasmine.Spy; toggle: jasmine.Spy };
 
   beforeEach(() => {
+    share = jasmine.createSpy('share').and.resolveTo('shared');
+    music = {
+      audible: signal(false),
+      autoplay: jasmine.createSpy('autoplay'),
+      stop: jasmine.createSpy('stop'),
+      toggle: jasmine.createSpy('toggle'),
+    };
     wraps = jasmine.createSpyObj('WrapWrapperService', [
       'getYears',
       'getWrap',
@@ -22,12 +35,19 @@ describe('WrapPageComponent', () => {
     wraps.markSeen.and.returnValue(of(undefined));
     TestBed.configureTestingModule({
       imports: [WrapPageComponent],
-      providers: [provideRouter([]), { provide: WrapWrapperService, useValue: wraps }],
+      providers: [
+        provideRouter([]),
+        { provide: WrapWrapperService, useValue: wraps },
+        { provide: WrapMusicService, useValue: music },
+        { provide: WrapShareService, useValue: { share } },
+        { provide: AuthenticationService, useValue: { getUsername: () => 'Dana Demo' } },
+      ],
     });
   });
 
-  function open(): HTMLElement {
+  function open(play?: string): HTMLElement {
     fixture = TestBed.createComponent(WrapPageComponent);
+    fixture.componentRef.setInput('play', play);
     fixture.detectChanges();
     return fixture.nativeElement;
   }
@@ -43,6 +63,44 @@ describe('WrapPageComponent', () => {
   it('shows the overview directly on later visits', () => {
     expect(open().querySelector('app-wrap-story')).toBeNull();
     expect(wraps.markSeen).not.toHaveBeenCalled();
+  });
+
+  it('starts the presentation on every visit that asks for it', () => {
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    expect(open('true').querySelector('app-wrap-story')).not.toBeNull();
+    expect(wraps.markSeen).not.toHaveBeenCalled();
+    // otherwise a reload would start it again
+    expect(navigate.calls.mostRecent().args[1]!.queryParams).toEqual({ play: null });
+  });
+
+  it('keeps the music that was started together with the presentation', () => {
+    open('true');
+    expect(music.stop).not.toHaveBeenCalled();
+  });
+
+  it('stops the music if there is nothing to present', () => {
+    wraps.getYears.and.returnValue(of([]));
+    open('true');
+    expect(music.stop).toHaveBeenCalled();
+  });
+
+  it('stops the music if the wrap cannot be loaded', () => {
+    wraps.getWrap.and.returnValue(throwError(() => new Error('500')));
+    open('true');
+    expect(music.stop).toHaveBeenCalled();
+  });
+
+  it('stops the music if the page is left while the wrap is still loading', () => {
+    wraps.getWrap.and.returnValue(NEVER);
+    open('true');
+    fixture.destroy();
+    expect(music.stop).toHaveBeenCalled();
+  });
+
+  it('shares in the name of the user', () => {
+    const button = open().querySelector('button[aria-label="Als Bild teilen"]');
+    (button as HTMLButtonElement).click();
+    expect(share.calls.mostRecent().args[2]).toBe('Dana Demo');
   });
 
   it('can replay the presentation', () => {

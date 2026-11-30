@@ -7,6 +7,8 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { WrapUsageDTO } from './wrapUsageDTO';
+import { WrapOpenDTO } from './wrapOpenDTO';
 import { WrapPreviousDTO } from './wrapPreviousDTO';
 import { WrapRankingsDTO } from './wrapRankingsDTO';
 import { WrapOwnDTO } from './wrapOwnDTO';
@@ -16,6 +18,8 @@ export interface WrapResponseDTO {
     year: number;
     in_progress: boolean;
     own: WrapOwnDTO;
+    open: WrapOpenDTO;
+    usage: WrapUsageDTO;
     previous: WrapPreviousDTO | null;
     rankings: WrapRankingsDTO | null;
 }
