@@ -8,12 +8,13 @@ import {
   map,
   Observable,
   of,
+  shareReplay,
   switchMap,
   tap,
   throwError,
 } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { OrderStatusHistoryResponseDTO } from '../api-services-v2';
+import { OrderStatus, OrderStatusHistoryResponseDTO } from '../api-services-v2';
 import { FilterRequestParams } from '../models/filter/filter-request-params';
 import { CachedOrdersService } from './cached-orders.service';
 import { MailTrackingService } from './mail-tracking.service';
@@ -89,6 +90,9 @@ export class UserWrapService {
   private readonly historySubject = new BehaviorSubject<UserWrap[]>([]);
   private readonly destroyRef = inject(DestroyRef);
 
+  /** Emits once the stored wraps are loaded. Wraps must not be read or generated before that. */
+  private readonly historyLoaded: Observable<UserWrap[]>;
+
   private sampleOrders: OrderSnapshot[] | undefined;
   private engagementSamples: TrackingData[] | undefined;
 
@@ -100,9 +104,11 @@ export class UserWrapService {
     private readonly trackingService: TrackingService,
     private readonly mailTrackingService: MailTrackingService
   ) {
-    this.loadHistory().subscribe(wraps => {
-      this.historySubject.next(wraps);
-    });
+    this.historyLoaded = this.loadHistory().pipe(
+      tap(wraps => this.historySubject.next(wraps)),
+      shareReplay(1)
+    );
+    this.historyLoaded.subscribe();
   }
 
   private getOrderSnapshots(): Observable<OrderSnapshot[]> {
@@ -119,18 +125,21 @@ export class UserWrapService {
       ),
       map(
         response =>
-          response.content?.map(order =>
-            forkJoin({
-              order: of(order),
-              resolvedOrder: from(this.subResourceResolver.resolveOrderSubresources(order)),
-              items: from(this.ordersService.getOrderItems(order.id!)),
-              history: from(this.ordersService.getOrderStatusHistory(order.id!)),
-              mailsSent: this.mailTrackingService.getMailsSentForOrder(order.id!),
-            })
-          ) ?? []
+          response.content
+            ?.filter(order => order.status !== OrderStatus.DELETED)
+            .map(order =>
+              forkJoin({
+                order: of(order),
+                resolvedOrder: from(this.subResourceResolver.resolveOrderSubresources(order)),
+                items: from(this.ordersService.getOrderItems(order.id!)),
+                history: from(this.ordersService.getOrderStatusHistory(order.id!)),
+                mailsSent: this.mailTrackingService.getMailsSentForOrder(order.id!),
+              })
+            ) ?? []
       ),
       switchMap(orderDetailsObservables => {
-        return forkJoin(orderDetailsObservables);
+        // forkJoin([]) completes without emitting, which would leave the wrap pending forever
+        return orderDetailsObservables.length > 0 ? forkJoin(orderDetailsObservables) : of([]);
       }),
       map(orderDetailsArray =>
         orderDetailsArray.map(
@@ -163,7 +172,7 @@ export class UserWrapService {
     return Math.round(
       (new Date(history.at(-1)!.timestamp!).getTime() -
         new Date(history.at(0)!.timestamp!).getTime()) /
-      (1000 * 60 * 60 * 24)
+        (1000 * 60 * 60 * 24)
     ); // days
   }
 
@@ -179,6 +188,10 @@ export class UserWrapService {
   }
 
   generateWrap(period: WrapPeriod): Observable<UserWrap> {
+    return this.historyLoaded.pipe(switchMap(() => this.createOrLoadWrap(period)));
+  }
+
+  private createOrLoadWrap(period: WrapPeriod): Observable<UserWrap> {
     const now = new Date();
     const currentMonth = now.getMonth(); // 0-indexed: 0 = January, 11 = December
     const currentYear = now.getFullYear();
@@ -472,7 +485,8 @@ export class UserWrapService {
         this.engagementSamples = samples;
       }),
       catchError(() => {
-        console.error('Failed to load tracking data for wrap metrics'); return of([] as TrackingData[]);
+        console.error('Failed to load tracking data for wrap metrics');
+        return of([] as TrackingData[]);
       })
     );
   }
