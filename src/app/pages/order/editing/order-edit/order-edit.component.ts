@@ -13,12 +13,15 @@ import { StateDisplayComponent } from '../../../../components/state-display/stat
 import { BesyNumberPipe } from '../../../../utils/besy-number.pipe';
 import { EditingFormattedOrder } from '../editing-formatted-order';
 import { AddressesTabSaveStrategy } from '../saving/strategies/addresses-tab-save-strategy';
+import { ApprovalsTabSaveStrategy } from '../saving/strategies/approvals-tab-save-strategy';
 import { ItemsTabSaveStrategy } from '../saving/strategies/items-tab-save-strategy';
 import { MainOfferTabSaveStrategy } from '../saving/strategies/main-offer-tab-save-strategy';
 import { QuotationsTabSaveStrategy } from '../saving/strategies/quotations-tab-save-strategy';
 import { TAB_SAVE_STRATEGY, TabSaveStrategy } from '../saving/tab-save-strategy';
 import { OrderAddressesStateService } from '../tabs/order-edit-addresses/order-addresses-state.service';
 import { OrderEditAddressesComponent } from '../tabs/order-edit-addresses/order-edit-addresses/order-edit-addresses.component';
+import { OrderApprovalsStateService } from '../tabs/order-edit-approvals/order-approvals-state.service';
+import { OrderEditApprovalsComponent } from '../tabs/order-edit-approvals/order-edit-approvals/order-edit-approvals.component';
 import { OrderEditGeneralComponent } from '../tabs/order-edit-general/order-edit-general.component';
 import { OrderEditItemsComponent } from '../tabs/order-edit-items/order-edit-items/order-edit-items.component';
 import { OrderItemsStateService } from '../tabs/order-edit-items/order-items-state.service';
@@ -47,15 +50,18 @@ type TabFormGroups = Record<OrderEditTabIdentifier, FormGroup>;
     SupplierChoiceComponent,
     OrderEditQuotationsComponent,
     OrderEditAddressesComponent,
+    OrderEditApprovalsComponent,
   ],
   providers: [
     OrderItemsStateService,
     OrderQuotationsStateService,
     OrderAddressesStateService,
+    OrderApprovalsStateService,
     { provide: TAB_SAVE_STRATEGY, useClass: ItemsTabSaveStrategy, multi: true },
     { provide: TAB_SAVE_STRATEGY, useClass: MainOfferTabSaveStrategy, multi: true },
     { provide: TAB_SAVE_STRATEGY, useClass: QuotationsTabSaveStrategy, multi: true },
     { provide: TAB_SAVE_STRATEGY, useClass: AddressesTabSaveStrategy, multi: true },
+    { provide: TAB_SAVE_STRATEGY, useClass: ApprovalsTabSaveStrategy, multi: true },
   ],
   templateUrl: './order-edit.component.html',
   styleUrl: './order-edit.component.scss',

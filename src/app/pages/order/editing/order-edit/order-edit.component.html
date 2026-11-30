@@ -98,6 +98,13 @@
                 [formGroup]="tabFormGroups[tab.identifier]"
               />
             }
+            @case (tabIdentifiers.APPROVALS) {
+              <app-order-edit-approvals
+                [order]="formattedOrder()"
+                [isEditable]="isTabEditable(tab.identifier)"
+                [formGroup]="tabFormGroups[tab.identifier]"
+              />
+            }
             @default {
               <p>Content for {{ tab.label }}</p>
               <div>

@@ -1,0 +1,6 @@
+@if (!isEditable()) {
+  <p class="mb-4 rounded-md border border-amber-400 bg-amber-100 px-4 py-3 text-sm text-amber-800">
+    In diesem Bestellstatus können die Zustimmungen nicht mehr bearbeitet werden.
+  </p>
+}
+<app-form-component [config]="formConfig()" [formGroup]="formGroup()" />
