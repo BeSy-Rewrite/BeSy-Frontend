@@ -74,6 +74,7 @@ describe('buildWrapSlides', () => {
             approvals: [0, 0, 0, 0, 0, 0],
             reasons: [0, 0, 0, 0, 0, 0],
             insy_order_count: 0,
+            statuses: [0, 0, 0, 0, 0, 0, 0, 0, 0],
             recipients: [],
           },
         }
@@ -277,6 +278,41 @@ describe('buildWrapSlides', () => {
       const addressed = texts.filter(text => /\b(du|dein\w*)\b/i.test(text));
       if (slide.shareable) expect(addressed).withContext(slide.id).toEqual([]);
     }
+  });
+
+  it('shows the own orders by current status, most frequent first', () => {
+    const slide = find(buildWrapSlides(wrapFixture()), 'statuses');
+    expect(slide.headline).toBe('Abgeschlossen');
+    expect(slide.lines).toEqual(['18 von 24 Bestellungen.']);
+    expect(slide.list!.map(row => [row.name.replace(/\s/g, ' '), row.value])).toEqual([
+      ['Abgeschlossen', '18'],
+      ['Abgesendet', '3'],
+      ['In Bearbeitung', '2'],
+      ['Genehmigung angefordert', '1'],
+    ]);
+  });
+
+  it('does not compare the current status with last year', () => {
+    expect(find(buildWrapSlides(wrapFixture()), 'statuses').compare).toBeUndefined();
+  });
+
+  it('compares the current status of everyone and leaves out unused statuses', () => {
+    const slide = find(buildWrapSlides(wrapFixture()), 'rank-statuses');
+    expect(slide.section).toBe('ranking');
+    expect(slide.matrix!.columns).toEqual([
+      'Bearbeitung',
+      'Angefordert',
+      'Genehmigt',
+      'Abgesendet',
+      'Abgeschl.',
+    ]);
+    expect(slide.matrix!.rows).toEqual([
+      { label: 'Kollege 1', cells: [4, 0, 2, 0, 10], me: false },
+      { label: 'Dana Demo', cells: [2, 1, 0, 3, 18], me: true },
+      { label: 'Ø alle', cells: [3, 0.5, 1, 1.5, 14], me: false },
+    ]);
+    // having many orders in a status is not an achievement
+    expect(slide.myPlace).toBeUndefined();
   });
 
   it('gives people with equal totals the same place in a matrix', () => {
