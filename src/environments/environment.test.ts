@@ -2,16 +2,19 @@ import { OrderStatus } from '../app/api-services-v2';
 
 export const environment = {
   production: true,
-  apiUrl: 'https://test.besy.hs-esslingen.com/api/v1',
-  paperlessUrl: 'https://paperless.test.besy.hs-esslingen.com',
+  apiUrl: 'https://besy.it.hs-esslingen.com/api/v1',
+  paperlessUrl: 'https://paperless.it.hs-esslingen.com',
 
-  footerLinks: [{ name: 'InSy', link: 'https://insy.hs-esslingen.com' }],
+  footerLinks: [
+    { name: 'InSy', link: 'https://insy.it.hs-esslingen.com' },
+    { name: 'Paperless', link: 'https://paperless.it.hs-esslingen.com' },
+  ],
 
   bugReportUrl: 'https://github.com/BeSy-Rewrite/BeSy-Frontend/issues/new/choose',
 
   // Keycloak configuration
-  identityProviderUrl: 'https://auth.insy.hs-esslingen.com/realms/insy',
-  clientId: 'besy-test',
+  identityProviderUrl: 'https://auth.dev.hs-esslingen.com/realms/besy',
+  clientId: 'dev-localhost',
   requiredRole: 'orderer',
   approveOrdersRole: 'approver',
 
